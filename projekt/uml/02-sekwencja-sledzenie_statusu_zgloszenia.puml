@@ -1,0 +1,43 @@
+@startuml
+skinparam actorStyle awesome
+autonumber
+
+title Przypadek użycia: Śledzenie statusu zgłoszenia (Mieszkaniec)
+
+actor "Mieszkaniec" as Mieszkaniec
+participant "WidokStatusuZgloszen" as Widok
+participant "SerwisZgloszen" as Serwis
+participant "RepozytoriumZgloszen" as Repo
+entity "Plik JSON\n(zgloszenia.json)" as Plik
+
+ref over Mieszkaniec, Widok : Zaloguj się (Mieszkaniec)
+
+Mieszkaniec -> Widok : otworzMojeZgloszenia(idMieszkanca)
+activate Widok
+
+Widok -> Serwis : pobierzZgloszeniaMieszkanca(idMieszkanca)
+activate Serwis
+
+Serwis -> Repo : pobierzZgloszeniaUzytkownika(idMieszkanca)
+activate Repo
+
+Repo -> Plik : odczytajDane()
+activate Plik
+Plik --> Repo : lista zgloszen (JSON)
+deactivate Plik
+
+Repo --> Serwis : listaZgloszen
+deactivate Repo
+
+alt znaleziono zgłoszenia mieszkańca
+    Serwis --> Widok : listaZgloszenZeStatusem
+    Widok --> Mieszkaniec : wyswietlListeIStatusy(listaZgloszen)
+else brak zgłoszeń
+    Serwis --> Widok : pustaLista
+    Widok --> Mieszkaniec : wyswietlKomunikatBrakuZgloszen()
+end
+
+deactivate Serwis
+deactivate Widok
+
+@enduml

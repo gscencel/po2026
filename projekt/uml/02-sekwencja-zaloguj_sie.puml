@@ -1,43 +1,32 @@
 @startuml
 skinparam actorStyle awesome
-autonumber
 
-title Przypadek użycia: Zaloguj się (Mieszkaniec)
+actor "Użytkownik" as User
+participant "Interfejs" as UI
+participant "System" as Sys
+database "users.json" as JSON
 
-actor "Mieszkaniec" as Mieszkaniec
-participant "WidokLogowania" as Widok
-participant "SerwisAutoryzacji" as Serwis
-participant "RepozytoriumUzytkownikow" as Repo
-entity "Plik JSON\n(uzytkownicy.json)" as Plik
+User -> UI : Wprowadź login i hasło
+activate UI
 
-Mieszkaniec -> Widok : wprowadzDane(login, haslo)
-activate Widok
+UI -> Sys : zaloguj(login, haslo)
+activate Sys
 
-Widok -> Serwis : zaloguj(login, haslo)
-activate Serwis
+Sys -> JSON : odczytajUzytkownikow()
+activate JSON
+JSON --> Sys : listaUzytkownikow
+deactivate JSON
 
-Serwis -> Repo : pobierzUzytkownika(login)
-activate Repo
+Sys -> Sys : weryfikujDane(login, haslo)
 
-Repo -> Plik : odczytajDane()
-activate Plik
-Plik --> Repo : dane uzytkownikow (JSON)
-deactivate Plik
-
-Repo --> Serwis : uzytkownik
-deactivate Repo
-
-Serwis -> Serwis : weryfikujHaslo(haslo)
-
-alt poprawne dane logowania
-    Serwis --> Widok : wynik (sukces)
-    Widok --> Mieszkaniec : wyswietlPanelMieszkanca()
-else błędne dane logowania
-    Serwis --> Widok : wynik (błąd)
-    Widok --> Mieszkaniec : wyswietlKomunikatOBledzie()
+alt Dane poprawne
+    Sys --> UI : sukces(rola)
+    UI --> User : Wyświetl panel główny
+else Błędny login lub hasło
+    Sys --> UI : bladLogowania()
+    UI --> User : Wyświetl komunikat o błędzie
 end
 
-deactivate Serwis
-deactivate Widok
-
+deactivate Sys
+deactivate UI
 @enduml
