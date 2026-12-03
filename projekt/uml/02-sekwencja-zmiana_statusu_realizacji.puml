@@ -1,0 +1,52 @@
+@startuml
+skinparam actorStyle awesome
+autonumber
+
+title Przypadek użycia: Zmiana statusu realizacji (Pracownik Ekipy)
+
+actor "Pracownik Ekipy" as Ekipa
+participant "WidokZmianyStatusu" as Widok
+participant "SerwisZgloszen" as Serwis
+participant "RepozytoriumZgloszen" as Repo
+entity "Plik JSON\n(zgloszenia.json)" as Plik
+
+ref over Ekipa, Widok : Zaloguj się (Pracownik Ekipy)
+
+Ekipa -> Widok : wybierzNowyStatus(idZgloszenia, nowyStatus)
+activate Widok
+
+ref over Ekipa, Widok : Dodanie dokumentacji po naprawie
+
+Widok -> Serwis : aktualizujStatusZgloszenia(idZgloszenia, nowyStatus)
+activate Serwis
+
+Serwis -> Serwis : walidujZmianeStatusu(idZgloszenia, nowyStatus)
+
+alt poprawny status
+    Serwis -> Repo : zapiszNowyStatus(idZgloszenia, nowyStatus)
+    activate Repo
+
+    Repo -> Plik : odczytajDane()
+    activate Plik
+    Plik --> Repo : lista zgloszen (JSON)
+    deactivate Plik
+
+    Repo -> Plik : zapiszDane(zaktualizowanaListaJSON)
+    activate Plik
+    Plik --> Repo : potwierdzenie zapisu
+    deactivate Plik
+
+    Repo --> Serwis : wynik (zaktualizowano)
+    deactivate Repo
+
+    Serwis --> Widok : wynik (sukces)
+    Widok --> Ekipa : wyswietlPotwierdzenieZmianyStatusu()
+else nieprawidłowy status
+    Serwis --> Widok : wynik (błąd walidacji)
+    Widok --> Ekipa : wyswietlKomunikatOBledzie()
+end
+
+deactivate Serwis
+deactivate Widok
+
+@enduml

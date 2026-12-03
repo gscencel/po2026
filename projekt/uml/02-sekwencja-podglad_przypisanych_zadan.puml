@@ -1,0 +1,43 @@
+@startuml
+skinparam actorStyle awesome
+autonumber
+
+title Przypadek użycia: Podgląd przypisanych zadań (Pracownik Ekipy)
+
+actor "Pracownik Ekipy" as Ekipa
+participant "WidokPrzypisanychZadan" as Widok
+participant "SerwisZgloszen" as Serwis
+participant "RepozytoriumZgloszen" as Repo
+entity "Plik JSON\n(zgloszenia.json)" as Plik
+
+ref over Ekipa, Widok : Zaloguj się (Pracownik Ekipy)
+
+Ekipa -> Widok : otworzPrzypisaneZadania(idEkipy)
+activate Widok
+
+Widok -> Serwis : pobierzZadaniaEkipy(idEkipy)
+activate Serwis
+
+Serwis -> Repo : pobierzZgloszeniaDlaEkipy(idEkipy)
+activate Repo
+
+Repo -> Plik : odczytajDane()
+activate Plik
+Plik --> Repo : lista zgloszen (JSON)
+deactivate Plik
+
+Repo --> Serwis : listaZgloszen
+deactivate Repo
+
+alt znaleziono przypisane zadania
+    Serwis --> Widok : listaPrzypisanychZadan
+    Widok --> Ekipa : wyswietlListeZadan(listaPrzypisanychZadan)
+else brak przypisanych zadań
+    Serwis --> Widok : pustaLista
+    Widok --> Ekipa : wyswietlKomunikatBrakuZadan()
+end
+
+deactivate Serwis
+deactivate Widok
+
+@enduml
