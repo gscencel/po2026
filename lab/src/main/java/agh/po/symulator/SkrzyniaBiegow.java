@@ -12,21 +12,15 @@ public class SkrzyniaBiegow extends Komponent{
         aktualnyBieg = 0;
     }
 
-    public void zwiekszBieg(){
-        if (aktualnyBieg < iloscBiegow){
-            if (!sprzeglo.getStan()){
-                throw new IllegalStateException("Sprzęgło musi być wciśnięte!");
-            }
-            aktualnyBieg += 1;
+    public void zwiekszBieg() throws IllegalStateException{
+            if(sprzeglo.getStan() && aktualnyBieg<iloscBiegow){
+                aktualnyBieg += 1;
         }
     }
 
-    public void zmniejszBieg(){
-        if (aktualnyBieg > -1){
-            if (!sprzeglo.getStan()){
-                throw new IllegalStateException("Sprzęgło musi być wciśnięte!");
-            }
-            aktualnyBieg -= 1;
+    public void zmniejszBieg() throws IllegalStateException{
+            if (sprzeglo.getStan() && aktualnyBieg>-1){
+                aktualnyBieg -= 1;
         }
     }
 

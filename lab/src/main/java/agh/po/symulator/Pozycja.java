@@ -10,7 +10,7 @@ public class Pozycja {
     }
 
     public void przemiesc(double dt, double v, Pozycja cel){
-        if ((dt>0) && (v>0) && (cel.x != this.x) && (cel.y != this.y)) {
+        if ((dt>0) && (v>0)) {
             double odleglosc = Math.sqrt(Math.pow(cel.x - this.x, 2) + Math.pow(cel.y - this.y, 2));
             double dx = v * dt * (cel.x - this.x) / odleglosc;
             double dy = v * dt * (cel.y - this.y) / odleglosc;
