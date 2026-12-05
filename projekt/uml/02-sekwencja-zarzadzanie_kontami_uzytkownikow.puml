@@ -60,26 +60,33 @@ else Usunięcie istniejącego użytkownika
     Widok -> Serwis : usunUzytkownika(idUzytkownika)
     activate Serwis
 
-    Serwis -> Repo : usunUzytkownika(idUzytkownika)
-    activate Repo
+    Serwis -> Serwis : walidujUsuniecie(idUzytkownika)
 
-    Repo -> Plik : odczytajDane()
-    activate Plik
-    Plik --> Repo : lista uzytkownikow (JSON)
-    deactivate Plik
+    alt konto istnieje i można je usunąć
+        Serwis -> Repo : usunUzytkownika(idUzytkownika)
+        activate Repo
 
-    Repo -> Plik : zapiszDane(zaktualizowanaListaJSON)
-    activate Plik
-    Plik --> Repo : potwierdzenie zapisu
-    deactivate Plik
+        Repo -> Plik : odczytajDane()
+        activate Plik
+        Plik --> Repo : lista uzytkownikow (JSON)
+        deactivate Plik
 
-    Repo --> Serwis : wynik (usunieto)
-    deactivate Repo
+        Repo -> Plik : zapiszDane(zaktualizowanaListaJSON)
+        activate Plik
+        Plik --> Repo : potwierdzenie zapisu
+        deactivate Plik
 
-    Serwis --> Widok : wynik (sukces)
+        Repo --> Serwis : wynik (usunieto)
+        deactivate Repo
+
+        Serwis --> Widok : wynik (sukces)
+        Widok --> Dyspozytor : wyswietlPotwierdzenieUsuniecia()
+    else konto nie istnieje lub próba usunięcia własnego konta
+        Serwis --> Widok : wynik (błąd walidacji)
+        Widok --> Dyspozytor : wyswietlKomunikatOBledzie()
+    end
+
     deactivate Serwis
-
-    Widok --> Dyspozytor : wyswietlPotwierdzenieUsuniecia()
 end
 
 deactivate Widok

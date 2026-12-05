@@ -10,7 +10,7 @@ participant "SerwisZgloszen" as Serwis
 participant "RepozytoriumZgloszen" as Repo
 entity "Plik JSON\n(zgloszenia.json)" as Plik
 
-ref over Ekipa, Widok : Zaloguj się
+ref over Ekipa, Widok : Zaloguj się (Pracownik Ekipy)
 
 Ekipa -> Widok : wybierzNowyStatus(idZgloszenia, nowyStatus)
 activate Widok
@@ -21,8 +21,6 @@ activate Serwis
 Serwis -> Serwis : walidujZmianeStatusu(idZgloszenia, nowyStatus)
 
 alt poprawny status
-    ref over Ekipa, Plik : Dodanie dokumentacji po naprawie
-
     Serwis -> Repo : zapiszNowyStatus(idZgloszenia, nowyStatus)
     activate Repo
 
@@ -41,6 +39,10 @@ alt poprawny status
 
     Serwis --> Widok : wynik (sukces)
     Widok --> Ekipa : wyswietlPotwierdzenieZmianyStatusu()
+
+    opt nowyStatus == "Zakończone"
+        ref over Ekipa, Plik : Dodanie dokumentacji po naprawie
+    end
 else nieprawidłowy status
     Serwis --> Widok : wynik (błąd walidacji)
     Widok --> Ekipa : wyswietlKomunikatOBledzie()

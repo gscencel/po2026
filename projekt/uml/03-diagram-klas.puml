@@ -1,0 +1,182 @@
+@startuml
+top to bottom direction
+skinparam packageStyle rectangle
+skinparam classAttributeIconSize 0
+skinparam dpi 150
+skinparam nodesep 20
+skinparam ranksep 35
+
+title Diagram klas: System Obsługi Zgłoszeń Awarii Miejskiej Infrastruktury
+
+package "Warstwa Prezentacji (Widoki)" {
+  class WidokLogowania {
+    + otworzFormularzLogowania() : void
+    + wprowadzDaneLogowania(login : String, haslo : String) : void
+  }
+
+  class WidokZgloszenia {
+    + otworzFormularzZgloszenia() : void
+    + wprowadzDaneAwarii(kategoria : String, opis : String, lokalizacja : String) : void
+  }
+
+  class WidokStatusuZgloszen {
+    + otworzMojeZgloszenia(idMieszkanca : int) : void
+  }
+
+  class WidokZarzadzaniaKontami {
+    + otworzZarzadzanieKontami() : void
+    + wprowadzDaneUzytkownika(login : String, haslo : String, rola : RolaUzytkownika) : void
+    + usunUzytkownika(idUzytkownika : int) : void
+  }
+
+  class WidokListyZgloszen {
+    + kliknijOdrzuc(idZgloszenia : int, powodOdrzucenia : String) : void
+    + kliknijUstalPriorytet(idZgloszenia : int, priorytet : String) : void
+    + kliknijPrzypiszEkipe(idZgloszenia : int, idPracownika : int) : void
+  }
+
+  class WidokPrzypisanychZadan {
+    + otworzPrzypisaneZadania(idPracownika : int) : void
+  }
+
+  class WidokZmianyStatusu {
+    + wybierzNowyStatus(idZgloszenia : int, nowyStatus : StatusZgloszenia) : void
+  }
+
+  class WidokDokumentacji {
+    + otworzFormularzDokumentacji(idZgloszenia : int) : void
+    + wprowadzDokumentacje(idZgloszenia : int, opisNaprawy : String, zalaczniki : List<String>) : void
+  }
+
+  ' Układ siatki (3 kolumny) zamiast 8 klas w jednym rzędzie
+  WidokLogowania -[hidden]down-> WidokZarzadzaniaKontami
+  WidokZarzadzaniaKontami -[hidden]down-> WidokZmianyStatusu
+
+  WidokZgloszenia -[hidden]down-> WidokListyZgloszen
+  WidokListyZgloszen -[hidden]down-> WidokDokumentacji
+
+  WidokStatusuZgloszen -[hidden]down-> WidokPrzypisanychZadan
+}
+
+package "Warstwa Logiki (Serwisy)" {
+  class SerwisUzytkownikow {
+    + zaloguj(login : String, haslo : String) : Uzytkownik
+    + dodajUzytkownika(uzytkownik : Uzytkownik) : boolean
+    + usunUzytkownika(idUzytkownika : int) : boolean
+    - weryfikujDane(login : String, haslo : String) : boolean
+    - walidujDane(uzytkownik : Uzytkownik) : boolean
+    - walidujUsuniecie(idUzytkownika : int) : boolean
+  }
+
+  class SerwisZgloszen {
+    + utworzZgloszenie(zgloszenie : Zgloszenie) : int
+    + pobierzZgloszeniaMieszkanca(idMieszkanca : int) : List<Zgloszenie>
+    + pobierzZadaniaPracownika(idPracownika : int) : List<Zgloszenie>
+    + odrzucZgloszenie(idZgloszenia : int, powodOdrzucenia : String) : boolean
+    + ustalPriorytet(idZgloszenia : int, priorytet : String) : boolean
+    + przydzielZadanieDoEkipy(idZgloszenia : int, idPracownika : int) : boolean
+    + aktualizujStatusZgloszenia(idZgloszenia : int, nowyStatus : StatusZgloszenia) : boolean
+    + dodajDokumentacje(idZgloszenia : int, dokumentacja : DokumentacjaNaprawy) : boolean
+    - walidujDane(zgloszenie : Zgloszenie) : boolean
+    - nadajIdIStatus(zgloszenie : Zgloszenie) : void
+    - walidujOdrzucenie(idZgloszenia : int, powodOdrzucenia : String) : boolean
+    - walidujPrzydzial(idZgloszenia : int, idPracownika : int) : boolean
+    - walidujZmianeStatusu(idZgloszenia : int, nowyStatus : StatusZgloszenia) : boolean
+    - walidujDokumentacje(dokumentacja : DokumentacjaNaprawy) : boolean
+  }
+}
+
+package "Warstwa Danych (Repozytoria)" {
+  class RepozytoriumUzytkownikow {
+    + pobierzUzytkownikow() : List<Uzytkownik>
+    + zapiszUzytkownika(uzytkownik : Uzytkownik) : boolean
+    + usunUzytkownika(idUzytkownika : int) : boolean
+  }
+
+  class RepozytoriumZgloszen {
+    + zapiszZgloszenie(zgloszenie : Zgloszenie) : boolean
+    + pobierzZgloszeniaUzytkownika(idMieszkanca : int) : List<Zgloszenie>
+    + pobierzZgloszeniaDlaPracownika(idPracownika : int) : List<Zgloszenie>
+    + zapiszOdrzucenie(idZgloszenia : int, powodOdrzucenia : String) : boolean
+    + zapiszPriorytet(idZgloszenia : int, priorytet : String) : boolean
+    + zapiszPrzydzialEkipy(idZgloszenia : int, idPracownika : int) : boolean
+    + zapiszNowyStatus(idZgloszenia : int, nowyStatus : StatusZgloszenia) : boolean
+    + zapiszDokumentacje(idZgloszenia : int, dokumentacja : DokumentacjaNaprawy) : boolean
+  }
+
+  class PlikJSON {
+    - nazwaPliku : String
+    + odczytajDane() : String
+    + zapiszDane(daneJSON : String) : boolean
+  }
+}
+
+package "Model Danych" {
+  enum RolaUzytkownika {
+    MIESZKANIEC
+    DYSPOZYTOR
+    PRACOWNIK_EKIPY
+  }
+
+  enum StatusZgloszenia {
+    NOWE
+    W_TRAKCIE
+    ZAKONCZONE
+    ODRZUCONE
+  }
+
+  class Uzytkownik {
+    - id : int
+    - login : String
+    - haslo : String
+    - rola : RolaUzytkownika
+  }
+
+  class Zgloszenie {
+    - id : int
+    - kategoria : String
+    - opis : String
+    - lokalizacja : String
+    - status : StatusZgloszenia
+    - priorytet : String
+    - powodOdrzucenia : String
+    - idMieszkanca : int
+    - idPracownika : int
+  }
+
+  class DokumentacjaNaprawy {
+    - opisNaprawy : String
+    - zalaczniki : List<String>
+  }
+}
+
+' Relacje Widoki -> Serwisy
+WidokLogowania --> "1" SerwisUzytkownikow
+WidokZarzadzaniaKontami --> "1" SerwisUzytkownikow
+
+WidokZgloszenia --> "1" SerwisZgloszen
+WidokStatusuZgloszen --> "1" SerwisZgloszen
+WidokListyZgloszen --> "1" SerwisZgloszen
+WidokPrzypisanychZadan --> "1" SerwisZgloszen
+WidokZmianyStatusu --> "1" SerwisZgloszen
+WidokDokumentacji --> "1" SerwisZgloszen
+
+' Relacje Serwisy -> Repozytoria
+SerwisUzytkownikow --> "1" RepozytoriumUzytkownikow
+SerwisZgloszen --> "1" RepozytoriumZgloszen
+
+' Relacje Repozytoria -> PlikJSON i Model
+RepozytoriumUzytkownikow --> "1" PlikJSON : users.json
+RepozytoriumZgloszen --> "1" PlikJSON : zgloszenia.json
+
+RepozytoriumUzytkownikow ..> Uzytkownik : zarządza
+RepozytoriumZgloszen ..> Zgloszenie : zarządza
+
+' Relacje wewnątrz Modelu Danych
+Uzytkownik --> RolaUzytkownika
+Zgloszenie --> StatusZgloszenia
+Uzytkownik "1" -- "0..*" Zgloszenie : zgłasza
+Uzytkownik "0..1" -- "0..*" Zgloszenie : realizuje
+Zgloszenie "1" *-- "0..1" DokumentacjaNaprawy : posiada
+
+@enduml

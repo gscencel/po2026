@@ -12,13 +12,13 @@ entity "Plik JSON\n(zgloszenia.json)" as Plik
 
 ref over Ekipa, Widok : Zaloguj się (Pracownik Ekipy)
 
-Ekipa -> Widok : otworzPrzypisaneZadania(idEkipy)
+Ekipa -> Widok : otworzPrzypisaneZadania(idPracownika)
 activate Widok
 
-Widok -> Serwis : pobierzZadaniaEkipy(idEkipy)
+Widok -> Serwis : pobierzZadaniaPracownika(idPracownika)
 activate Serwis
 
-Serwis -> Repo : pobierzZgloszeniaDlaEkipy(idEkipy)
+Serwis -> Repo : pobierzZgloszeniaDlaPracownika(idPracownika)
 activate Repo
 
 Repo -> Plik : odczytajDane()

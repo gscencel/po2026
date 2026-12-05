@@ -58,6 +58,14 @@ Dyspozytor --> UC_Konta
 
 Ekipa --> UC_Zadania
 Ekipa --> UC_ZmianaStatusu
-UC_ZmianaStatusu .> UC_Dokumentacja : <<include>>
+Ekipa --> UC_Dokumentacja
+UC_Dokumentacja .> UC_ZmianaStatusu : <<extend>>
+
+note bottom of UC_Dokumentacja
+  **Punkt rozszerzenia:**
+  Wywoływane automatycznie po zmianie
+  statusu na "Zakończone" lub ręcznie
+  z panelu ekipy technicznej.
+end note
 
 @enduml

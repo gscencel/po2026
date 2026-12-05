@@ -17,16 +17,16 @@ note over Widok
   akcji przy każdej pozycji
 end note
 
-Dyspozytor -> Widok : kliknijPrzypiszEkipe(idZgloszenia, idEkipy)
+Dyspozytor -> Widok : kliknijPrzypiszEkipe(idZgloszenia, idPracownika)
 activate Widok
 
-Widok -> Serwis : przydzielZadanieDoEkipy(idZgloszenia, idEkipy)
+Widok -> Serwis : przydzielZadanieDoEkipy(idZgloszenia, idPracownika)
 activate Serwis
 
-Serwis -> Serwis : walidujPrzydzial(idZgloszenia, idEkipy)
+Serwis -> Serwis : walidujPrzydzial(idZgloszenia, idPracownika)
 
 alt poprawne dane przydziału
-    Serwis -> Repo : zapiszPrzydzialEkipy(idZgloszenia, idEkipy)
+    Serwis -> Repo : zapiszPrzydzialEkipy(idZgloszenia, idPracownika)
     activate Repo
 
     Repo -> Plik : odczytajDane()
@@ -44,7 +44,7 @@ alt poprawne dane przydziału
 
     Serwis --> Widok : wynik (sukces)
     Widok --> Dyspozytor : odswiezListeZgloszen()
-else błędne dane lub brak ekipy
+else błędne dane lub brak pracownika
     Serwis --> Widok : wynik (błąd walidacji)
     Widok --> Dyspozytor : wyswietlKomunikatOBledzie()
 end
