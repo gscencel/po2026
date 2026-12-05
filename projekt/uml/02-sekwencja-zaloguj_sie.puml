@@ -1,32 +1,46 @@
 @startuml
 skinparam actorStyle awesome
+autonumber
+
+title Przypadek użycia: Zaloguj się (Użytkownik)
 
 actor "Użytkownik" as User
-participant "Interfejs" as UI
-participant "System" as Sys
-database "users.json" as JSON
+participant "WidokLogowania" as Widok
+participant "SerwisUzytkownikow" as Serwis
+participant "RepozytoriumUzytkownikow" as Repo
+entity "Plik JSON\n(users.json)" as Plik
 
-User -> UI : Wprowadź login i hasło
-activate UI
+User -> Widok : otworzFormularzLogowania()
+activate Widok
+Widok --> User : wyswietlFormularzLogowania()
 
-UI -> Sys : zaloguj(login, haslo)
-activate Sys
+User -> Widok : wprowadzDaneLogowania(login, haslo)
 
-Sys -> JSON : odczytajUzytkownikow()
-activate JSON
-JSON --> Sys : listaUzytkownikow
-deactivate JSON
+Widok -> Serwis : zaloguj(login, haslo)
+activate Serwis
 
-Sys -> Sys : weryfikujDane(login, haslo)
+Serwis -> Repo : pobierzUzytkownikow()
+activate Repo
 
-alt Dane poprawne
-    Sys --> UI : sukces(rola)
-    UI --> User : Wyświetl panel główny
-else Błędny login lub hasło
-    Sys --> UI : bladLogowania()
-    UI --> User : Wyświetl komunikat o błędzie
+Repo -> Plik : odczytajDane()
+activate Plik
+Plik --> Repo : lista uzytkownikow (JSON)
+deactivate Plik
+
+Repo --> Serwis : listaUzytkownikow
+deactivate Repo
+
+Serwis -> Serwis : weryfikujDane(login, haslo)
+
+alt dane poprawne
+    Serwis --> Widok : wynik (sukces, rola)
+    Widok --> User : wyswietlPanelGlowny(rola)
+else błędny login lub hasło
+    Serwis --> Widok : wynik (błąd logowania)
+    Widok --> User : wyswietlKomunikatOBledzie()
 end
 
-deactivate Sys
-deactivate UI
+deactivate Serwis
+deactivate Widok
+
 @enduml

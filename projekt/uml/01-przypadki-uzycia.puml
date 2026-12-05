@@ -23,7 +23,6 @@ rectangle "System Obsługi Zgłoszeń Awarii Miejskiej Infrastruktury" {
 
   package "Panel dyspozytora" {
     package "Zarządzanie zgłoszeniami" {
-      usecase "Weryfikacja zgłoszenia" as UC_Weryfikacja
       usecase "Odrzucenie zgłoszenia" as UC_Odrzucenie
       usecase "Ustalenie priorytetu awarii" as UC_Priorytet
       usecase "Przydzielenie zadania do ekipy" as UC_Przydzial
@@ -52,7 +51,6 @@ end note
 Mieszkaniec --> UC_Zgloszenie
 Mieszkaniec --> UC_Status
 
-Dyspozytor --> UC_Weryfikacja
 Dyspozytor --> UC_Odrzucenie
 Dyspozytor --> UC_Priorytet
 Dyspozytor --> UC_Przydzial

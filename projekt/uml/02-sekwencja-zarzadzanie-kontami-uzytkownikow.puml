@@ -1,0 +1,87 @@
+@startuml
+skinparam actorStyle awesome
+autonumber
+
+title Przypadek użycia: Zarządzanie kontami użytkowników (Dyspozytor)
+
+actor "Dyspozytor" as Dyspozytor
+participant "WidokZarzadzaniaKontami" as Widok
+participant "SerwisUzytkownikow" as Serwis
+participant "RepozytoriumUzytkownikow" as Repo
+entity "Plik JSON\n(users.json)" as Plik
+
+ref over Dyspozytor, Widok : Zaloguj się (Dyspozytor)
+
+Dyspozytor -> Widok : otworzZarzadzanieKontami()
+activate Widok
+Widok --> Dyspozytor : wyswietlPanelKont()
+
+alt Dodanie nowego użytkownika
+    Dyspozytor -> Widok : wprowadzDaneUzytkownika(login, haslo, rola)
+    note right of Dyspozytor
+      Dozwolone role:
+      "Mieszkaniec" lub "Pracownik Ekipy"
+    end note
+
+    Widok -> Serwis : dodajUzytkownika(daneUzytkownika)
+    activate Serwis
+
+    Serwis -> Serwis : walidujDane(daneUzytkownika)
+
+    alt poprawne dane i dozwolona rola
+        Serwis -> Repo : zapiszUzytkownika(uzytkownik)
+        activate Repo
+
+        Repo -> Plik : odczytajDane()
+        activate Plik
+        Plik --> Repo : lista uzytkownikow (JSON)
+        deactivate Plik
+
+        Repo -> Plik : zapiszDane(zaktualizowanaListaJSON)
+        activate Plik
+        Plik --> Repo : potwierdzenie zapisu
+        deactivate Plik
+
+        Repo --> Serwis : wynik (zapisano)
+        deactivate Repo
+
+        Serwis --> Widok : wynik (sukces)
+        Widok --> Dyspozytor : wyswietlPotwierdzenieDodania()
+    else niekompletne dane lub błędna rola
+        Serwis --> Widok : wynik (błąd walidacji)
+        Widok --> Dyspozytor : wyswietlKomunikatOBledzie()
+    end
+
+    deactivate Serwis
+
+else Usunięcie istniejącego użytkownika
+    Dyspozytor -> Widok : usunUzytkownika(idUzytkownika)
+
+    Widok -> Serwis : usunUzytkownika(idUzytkownika)
+    activate Serwis
+
+    Serwis -> Repo : usunUzytkownika(idUzytkownika)
+    activate Repo
+
+    Repo -> Plik : odczytajDane()
+    activate Plik
+    Plik --> Repo : lista uzytkownikow (JSON)
+    deactivate Plik
+
+    Repo -> Plik : zapiszDane(zaktualizowanaListaJSON)
+    activate Plik
+    Plik --> Repo : potwierdzenie zapisu
+    deactivate Plik
+
+    Repo --> Serwis : wynik (usunieto)
+    deactivate Repo
+
+    Serwis --> Widok : wynik (sukces)
+    deactivate Serwis
+
+    Widok --> Dyspozytor : wyswietlPotwierdzenieUsuniecia()
+end
+
+deactivate Widok
+
+@enduml

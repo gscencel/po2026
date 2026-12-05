@@ -10,8 +10,6 @@ participant "SerwisZgloszen" as Serwis
 participant "RepozytoriumZgloszen" as Repo
 entity "Plik JSON\n(zgloszenia.json)" as Plik
 
-ref over Ekipa, Widok : Zaloguj się (Pracownik Ekipy)
-
 Ekipa -> Widok : otworzFormularzDokumentacji(idZgloszenia)
 activate Widok
 Widok --> Ekipa : wyswietlFormularzDokumentacji()
