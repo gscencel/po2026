@@ -1,0 +1,55 @@
+@startuml
+skinparam actorStyle awesome
+autonumber
+
+title Przypadek użycia: Ustalenie priorytetu awarii (Dyspozytor)
+
+actor "Dyspozytor" as Dyspozytor
+participant "WidokListyZgloszen" as Widok
+participant "SerwisZgloszen" as Serwis
+participant "RepozytoriumZgloszen" as Repo
+entity "Plik JSON\n(zgloszenia.json)" as Plik
+
+ref over Dyspozytor, Widok : Zaloguj się (Dyspozytor)
+
+note over Widok
+  Lista wszystkich zgłoszeń z przyciskami
+  akcji przy każdej pozycji
+end note
+
+Dyspozytor -> Widok : kliknijZmienPriorytet(idZgloszenia, nowyPriorytet)
+activate Widok
+
+Widok -> Serwis : ustalPriorytetAwarii(idZgloszenia, nowyPriorytet)
+activate Serwis
+
+Serwis -> Serwis : walidujPriorytet(idZgloszenia, nowyPriorytet)
+
+alt poprawny priorytet
+    Serwis -> Repo : zapiszPriorytet(idZgloszenia, nowyPriorytet)
+    activate Repo
+
+    Repo -> Plik : odczytajDane()
+    activate Plik
+    Plik --> Repo : lista zgloszen (JSON)
+    deactivate Plik
+
+    Repo -> Plik : zapiszDane(zaktualizowanaListaJSON)
+    activate Plik
+    Plik --> Repo : potwierdzenie zapisu
+    deactivate Plik
+
+    Repo --> Serwis : wynik (zapisano)
+    deactivate Repo
+
+    Serwis --> Widok : wynik (sukces)
+    Widok --> Dyspozytor : odswiezListeZgloszen()
+else nieprawidłowy priorytet
+    Serwis --> Widok : wynik (błąd walidacji)
+    Widok --> Dyspozytor : wyswietlKomunikatOBledzie()
+end
+
+deactivate Serwis
+deactivate Widok
+
+@enduml

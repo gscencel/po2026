@@ -1,0 +1,55 @@
+@startuml
+skinparam actorStyle awesome
+autonumber
+
+title Przypadek użycia: Odrzucenie zgłoszenia (Dyspozytor)
+
+actor "Dyspozytor" as Dyspozytor
+participant "WidokListyZgloszen" as Widok
+participant "SerwisZgloszen" as Serwis
+participant "RepozytoriumZgloszen" as Repo
+entity "Plik JSON\n(zgloszenia.json)" as Plik
+
+ref over Dyspozytor, Widok : Zaloguj się (Dyspozytor)
+
+note over Widok
+  Lista wszystkich zgłoszeń z przyciskami
+  akcji przy każdej pozycji
+end note
+
+Dyspozytor -> Widok : kliknijOdrzuc(idZgloszenia, powodOdrzucenia)
+activate Widok
+
+Widok -> Serwis : odrzucZgloszenie(idZgloszenia, powodOdrzucenia)
+activate Serwis
+
+Serwis -> Serwis : walidujOdrzucenie(idZgloszenia, powodOdrzucenia)
+
+alt poprawne dane (podano powód)
+    Serwis -> Repo : zapiszOdrzucenie(idZgloszenia, powodOdrzucenia)
+    activate Repo
+
+    Repo -> Plik : odczytajDane()
+    activate Plik
+    Plik --> Repo : lista zgloszen (JSON)
+    deactivate Plik
+
+    Repo -> Plik : zapiszDane(zaktualizowanaListaJSON)
+    activate Plik
+    Plik --> Repo : potwierdzenie zapisu
+    deactivate Plik
+
+    Repo --> Serwis : wynik (zapisano)
+    deactivate Repo
+
+    Serwis --> Widok : wynik (sukces)
+    Widok --> Dyspozytor : odswiezListeZgloszen()
+else brak powodu lub błędne dane
+    Serwis --> Widok : wynik (błąd walidacji)
+    Widok --> Dyspozytor : wyswietlKomunikatOBledzie()
+end
+
+deactivate Serwis
+deactivate Widok
+
+@enduml
