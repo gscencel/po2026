@@ -17,36 +17,45 @@ package "Warstwa Prezentacji (Widoki)" {
   class WidokZgloszenia {
     + otworzFormularzZgloszenia() : void
     + wprowadzDaneAwarii(kategoria : String, opis : String, lokalizacja : String) : void
+    + wyloguj() : void
   }
 
   class WidokStatusuZgloszen {
     + otworzMojeZgloszenia(idMieszkanca : int) : void
+    + wyloguj() : void
   }
 
   class WidokZarzadzaniaKontami {
     + otworzZarzadzanieKontami() : void
     + wprowadzDaneUzytkownika(login : String, haslo : String, rola : RolaUzytkownika) : void
     + usunUzytkownika(idUzytkownika : int) : void
+    + wyloguj() : void
   }
 
   class WidokListyZgloszen {
     + kliknijOdrzuc(idZgloszenia : int, powodOdrzucenia : String) : void
     + kliknijUstalPriorytet(idZgloszenia : int, priorytet : String) : void
     + kliknijPrzypiszEkipe(idZgloszenia : int, idPracownika : int) : void
+    + wyloguj() : void
   }
 
   class WidokPrzypisanychZadan {
     + otworzPrzypisaneZadania(idPracownika : int) : void
+    + wyloguj() : void
   }
 
   class WidokZmianyStatusu {
     + wybierzNowyStatus(idZgloszenia : int, nowyStatus : StatusZgloszenia) : void
+    + wyloguj() : void
   }
 
   class WidokDokumentacji {
     + otworzFormularzDokumentacji(idZgloszenia : int) : void
     + wprowadzDokumentacje(idZgloszenia : int, opisNaprawy : String, zalaczniki : List<String>) : void
   }
+
+  ' WidokDokumentacji otwierany jest z poziomu zmiany statusu (gdy status == Zakończone)
+  WidokZmianyStatusu ..> WidokDokumentacji : otwiera
 
   ' Układ siatki (3 kolumny) zamiast 8 klas w jednym rzędzie
   WidokLogowania -[hidden]down-> WidokZarzadzaniaKontami
@@ -61,6 +70,7 @@ package "Warstwa Prezentacji (Widoki)" {
 package "Warstwa Logiki (Serwisy)" {
   class SerwisUzytkownikow {
     + zaloguj(login : String, haslo : String) : Uzytkownik
+    + wyloguj(idUzytkownika : int) : void
     + dodajUzytkownika(uzytkownik : Uzytkownik) : boolean
     + usunUzytkownika(idUzytkownika : int) : boolean
     - weryfikujDane(login : String, haslo : String) : boolean
@@ -153,6 +163,11 @@ package "Model Danych" {
 ' Relacje Widoki -> Serwisy
 WidokLogowania --> "1" SerwisUzytkownikow
 WidokZarzadzaniaKontami --> "1" SerwisUzytkownikow
+WidokZgloszenia --> "1" SerwisUzytkownikow
+WidokStatusuZgloszen --> "1" SerwisUzytkownikow
+WidokListyZgloszen --> "1" SerwisUzytkownikow
+WidokPrzypisanychZadan --> "1" SerwisUzytkownikow
+WidokZmianyStatusu --> "1" SerwisUzytkownikow
 
 WidokZgloszenia --> "1" SerwisZgloszen
 WidokStatusuZgloszen --> "1" SerwisZgloszen
