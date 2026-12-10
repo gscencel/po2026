@@ -1,7 +1,10 @@
 package agh.po.symulatorgui;
 
 import agh.po.symulator.*;
+import javafx.collections.FXCollections;
+import javafx.collections.ObservableList;
 import javafx.fxml.FXML;
+import javafx.scene.control.Alert;
 import javafx.scene.control.Button;
 import javafx.scene.control.ComboBox;
 import javafx.scene.control.TextField;
@@ -33,54 +36,65 @@ public class SamochodController {
     public TextField clutchStateTextField;
     public Button pressClutchButton;
     public Button releaseClutchButton;
-    public ComboBox carComboBox;
+    public ComboBox<Samochod> carComboBox;
     public Button addCarButton;
     public Button removeCarButton;
     public ImageView carImageView;
     public AnchorPane mapPane;
 
+    private ObservableList<Samochod> samochody = FXCollections.observableArrayList();
+    Samochod samochod;
 
-    @FXML
-    private Samochod samochod = new Samochod(new Silnik(6500, "1.8 VTEC", 1300, 100), new SkrzyniaBiegow(6, new Sprzeglo("Sachs", 650, 5), "5MT", 850, 65), new Pozycja(100, 100),"KRA1234", "Civic", 195, 1150);
     @FXML
     private void onStartButton(){
         samochod.wlacz();
-        System.out.println("1");
+        refresh();
     }
     @FXML
     private void onStopButton(){
-        samochod.wylacz();
-        System.out.println("2");
+        try {
+            samochod.wylacz();
+        } catch (Exception e){
+            pokazBlad(e.getMessage());
+        }
     }
     @FXML
     private void onGearUpButton(){
-        samochod.wyzszyBieg();
-        System.out.println("3");
+        try {
+            samochod.wyzszyBieg();
+        } catch (Exception e){
+            pokazBlad(e.getMessage());
+        }
+        refresh();
     }
     @FXML
     private void onGearDownButton(){
-        samochod.nizszyBieg();
-        System.out.println("4");
+        try {
+            samochod.nizszyBieg();
+        } catch (Exception e){
+            pokazBlad(e.getMessage());
+        }
+        refresh();
     }
     @FXML
     private void onThrottleUpButton(){
         samochod.dodajGazu();
-        System.out.println("5");
+        refresh();
     }
     @FXML
     private void onThrottleDownButton(){
         samochod.ujmijGazu();
-        System.out.println("6");
+        refresh();
     }
     @FXML
     private void onPressClutchButton(){
         samochod.wcisnijSprzeglo();
-        System.out.println("7");
+        refresh();
     }
     @FXML
     private void onReleaseClutchButton(){
         samochod.zwolnijSprzeglo();
-        System.out.println("8");
+        refresh();
     }
 
     private void refresh(){
@@ -107,9 +121,26 @@ public class SamochodController {
     }
 
     public void initialize(){
+        samochody.add(new Samochod(new Silnik(7000, "1.8 VTEC", 1300, 100), new SkrzyniaBiegow(6, new Sprzeglo("Sachs", 650, 5), "6MT", 850, 65), new Pozycja(100,100),"KRA12345", "Honda Civic", 195, 1150));
+        samochody.add(new Samochod(new Silnik(5000, "1.9 TDI", 2300, 115), new SkrzyniaBiegow(5, new Sprzeglo("LUK", 1800, 8), "5MT", 1100, 70), new Pozycja(100,100), "WSZ6767X", "Volkswagen Golf IV", 185, 1270));
+        samochody.add(new Samochod(new Silnik(6000, "0.65 R2", 1500, 65), new SkrzyniaBiegow(4, new Sprzeglo("Valeo", 450, 4), "4MT", 1300, 55), new Pozycja(100,100), "GDA126P", "Polski Fiat 126p", 105, 640));
+        carComboBox.setItems(samochody);
+        carComboBox.getSelectionModel().selectFirst();
+        samochod = carComboBox.getSelectionModel().getSelectedItem();
+        refresh();
+        carComboBox.setOnAction(event -> {
+            samochod = carComboBox.getSelectionModel().getSelectedItem();
+            refresh();
+        });
         refresh();
     }
 
-
+    private void pokazBlad(String wiadomosc){
+        Alert alert = new Alert(Alert.AlertType.ERROR);
+        alert.setTitle("Błąd");
+        alert.setHeaderText(null);
+        alert.setContentText(wiadomosc);
+        alert.showAndWait();
+    }
 
 }

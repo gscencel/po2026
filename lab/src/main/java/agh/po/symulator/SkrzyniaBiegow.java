@@ -15,27 +15,17 @@ public class SkrzyniaBiegow extends Komponent{
         this.waga = waga;
     }
 
-    public void zwiekszBieg() throws IllegalStateException{
+    public void zwiekszBieg() throws Exception{
+        if (sprzeglo.getStan() == false) throw new Exception("Nie wciśnięto sprzęgła!");
         if (aktualnyBieg < iloscBiegow) {
-            try {
-                if (sprzeglo.getStan()) {
                     aktualnyBieg += 1;
-                }
-            } catch (IllegalStateException e) {
-                System.out.println("Nie wcisnieto sprzegla");
-            }
         }
     }
 
-    public void zmniejszBieg() throws IllegalStateException{
+    public void zmniejszBieg() throws Exception{
+        if (sprzeglo.getStan() == false) throw new Exception("Nie wciśnięto sprzęgła!");
         if (aktualnyBieg > -1) {
-            try {
-                if (sprzeglo.getStan()) {
                     aktualnyBieg -= 1;
-                }
-            } catch (IllegalStateException e) {
-                System.out.println("Nie wcisnieto sprzegla");
-            }
         }
     }
 

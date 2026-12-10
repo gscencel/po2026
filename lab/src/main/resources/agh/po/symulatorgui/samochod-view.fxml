@@ -13,8 +13,9 @@
 <?import javafx.scene.layout.HBox?>
 <?import javafx.scene.layout.VBox?>
 
+<?import javafx.scene.control.cell.ComboBoxListCell?>
 <BorderPane prefHeight="650.0" prefWidth="1100.0" xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1"
-fx:controller="agh.po.symulatorgui.SamochodController">
+            fx:controller="agh.po.symulatorgui.SamochodController">
 
     <!-- Lewy panel ze statusem podzespołów i przyciskami sterującymi -->
     <left>

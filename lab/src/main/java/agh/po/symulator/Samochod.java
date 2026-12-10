@@ -23,7 +23,7 @@ public class Samochod {
         silnik.uruchom();
     }
 
-    public void wylacz(){
+    public void wylacz() throws Exception{
         silnik.zatrzymaj();
         if (skrzynia.aktualnyBieg == -1){
             skrzynia.zwiekszBieg();
@@ -35,12 +35,12 @@ public class Samochod {
         }
     }
 
-    public void wyzszyBieg(){
-        skrzynia.zwiekszBieg();
+    public void wyzszyBieg() throws Exception{
+            skrzynia.zwiekszBieg();
     }
 
-    public void nizszyBieg(){
-        skrzynia.zmniejszBieg();
+    public void nizszyBieg() throws Exception{
+            skrzynia.zmniejszBieg();
     }
 
     public void dodajGazu(){
@@ -57,6 +57,11 @@ public class Samochod {
 
     public void zwolnijSprzeglo(){
         skrzynia.sprzeglo.zwolnij();
+    }
+
+    public String toString(){
+        String napis = this.model + " / " + this.nrRejestracyjny;
+        return napis;
     }
 
     public String getNrRejestracyjny(){
@@ -85,9 +90,6 @@ public class Samochod {
         return pozycja;
     }
 
-    public static void main(String[] args){
-
-    }
 }
 
 
