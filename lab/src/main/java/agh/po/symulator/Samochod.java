@@ -3,16 +3,20 @@ package agh.po.symulator;
 public class Samochod {
     Silnik silnik;
     SkrzyniaBiegow skrzynia;
+    Pozycja pozycja;
     String nrRejestracyjny;
     String model;
     int vmax;
+    int waga;
 
-    Samochod(Silnik silnik, SkrzyniaBiegow skrzynia, String rejestr, String model, int vmax){
+    public Samochod(Silnik silnik, SkrzyniaBiegow skrzynia, Pozycja pozycja, String rejestr, String model, int vmax, int waga){
         this.silnik = silnik;
         this.skrzynia = skrzynia;
+        this.pozycja = pozycja;
         this.nrRejestracyjny = rejestr;
         this.model = model;
         this.vmax = vmax;
+        this.waga = waga;
     }
 
     public void wlacz(){
@@ -31,6 +35,30 @@ public class Samochod {
         }
     }
 
+    public void wyzszyBieg(){
+        skrzynia.zwiekszBieg();
+    }
+
+    public void nizszyBieg(){
+        skrzynia.zmniejszBieg();
+    }
+
+    public void dodajGazu(){
+        silnik.zwiekszObroty();
+    }
+
+    public void ujmijGazu(){
+        silnik.zmniejszObroty();
+    }
+
+    public void wcisnijSprzeglo(){
+        skrzynia.sprzeglo.wcisnij();
+    }
+
+    public void zwolnijSprzeglo(){
+        skrzynia.sprzeglo.zwolnij();
+    }
+
     public String getNrRejestracyjny(){
         return nrRejestracyjny;
     }
@@ -43,21 +71,21 @@ public class Samochod {
         return vmax;
     }
 
-    public static void main(String[] args){
-        Samochod auto = new Samochod(new Silnik(6500), new SkrzyniaBiegow(6, new Sprzeglo()), "KRA1234", "Civic", 195);
-        auto.wlacz();
-        auto.silnik.zwiekszObroty();
-        auto.skrzynia.zwiekszBieg();
-        auto.skrzynia.zwiekszBieg();
-        auto.skrzynia.zwiekszBieg();
-        auto.skrzynia.zmniejszBieg();
-        auto.silnik.zmniejszObroty();
-        System.out.println(auto.silnik.getObroty());
-        System.out.println(auto.skrzynia.getAktualnyBieg());
-        System.out.println(auto.getVmax());
-        System.out.println(auto.getModel());
-        System.out.println(auto.getNrRejestracyjny());
+    public int getWaga(){ return waga; }
 
+    public SkrzyniaBiegow getSkrzynia(){
+        return skrzynia;
+    }
+
+    public Silnik getSilnik(){
+        return silnik;
+    }
+
+    public Pozycja getPozycja(){
+        return pozycja;
+    }
+
+    public static void main(String[] args){
 
     }
 }

@@ -4,8 +4,11 @@ public class Silnik extends Komponent {
     int maxObroty;
     int obroty;
 
-    Silnik(int maxObr){
-        maxObroty = maxObr;
+    public Silnik(int maxObr, String nazwa, int cena, int waga){
+        this.maxObroty = maxObr;
+        this.nazwa = nazwa;
+        this.cena = cena;
+        this.waga = waga;
     }
 
     public void uruchom(){

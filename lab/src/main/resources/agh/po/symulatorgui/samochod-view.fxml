@@ -13,7 +13,8 @@
 <?import javafx.scene.layout.HBox?>
 <?import javafx.scene.layout.VBox?>
 
-<BorderPane prefHeight="650.0" prefWidth="1100.0" xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1">
+<BorderPane prefHeight="650.0" prefWidth="1100.0" xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1"
+fx:controller="agh.po.symulatorgui.SamochodController">
 
     <!-- Lewy panel ze statusem podzespołów i przyciskami sterującymi -->
     <left>
@@ -46,8 +47,8 @@
                             <VBox.margin>
                                 <Insets top="4.0" />
                             </VBox.margin>
-                            <Button fx:id="startButton" text="Włącz" />
-                            <Button fx:id="stopButton" text="Wyłącz" />
+                            <Button fx:id="startButton" text="Włącz" onAction="#onStartButton" />
+                            <Button fx:id="stopButton" text="Wyłącz" onAction="#onStopButton"/>
                         </HBox>
                     </VBox>
                 </content>
@@ -80,8 +81,8 @@
                             <VBox.margin>
                                 <Insets top="4.0" />
                             </VBox.margin>
-                            <Button fx:id="gearUpButton" text="Zwiększ bieg" />
-                            <Button fx:id="gearDownButton" text="Zmniejsz bieg" />
+                            <Button fx:id="gearUpButton" text="Zwiększ bieg" onAction="#onGearUpButton"/>
+                            <Button fx:id="gearDownButton" text="Zmniejsz bieg" onAction="#onGearDownButton"/>
                         </HBox>
                     </VBox>
                 </content>
@@ -114,8 +115,8 @@
                             <VBox.margin>
                                 <Insets top="4.0" />
                             </VBox.margin>
-                            <Button fx:id="throttleUpButton" text="Dodaj gazu" />
-                            <Button fx:id="throttleDownButton" text="Ujmij gazu" />
+                            <Button fx:id="throttleUpButton" text="Dodaj gazu" onAction="#onThrottleUpButton"/>
+                            <Button fx:id="throttleDownButton" text="Ujmij gazu" onAction="#onThrottleDownButton"/>
                         </HBox>
                     </VBox>
                 </content>
@@ -148,8 +149,8 @@
                             <VBox.margin>
                                 <Insets top="4.0" />
                             </VBox.margin>
-                            <Button fx:id="pressClutchButton" text="Naciśnij" />
-                            <Button fx:id="releaseClutchButton" text="Zwolnij" />
+                            <Button fx:id="pressClutchButton" text="Naciśnij" onAction="#onPressClutchButton"/>
+                            <Button fx:id="releaseClutchButton" text="Zwolnij" onAction="#onReleaseClutchButton"/>
                         </HBox>
                     </VBox>
                 </content>

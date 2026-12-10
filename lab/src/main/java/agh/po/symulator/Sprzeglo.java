@@ -3,8 +3,11 @@ package agh.po.symulator;
 public class Sprzeglo extends Komponent{
     boolean stanSprzegla;
 
-    Sprzeglo(){
+    public Sprzeglo(String nazwa, int cena, int waga){
         this.stanSprzegla = false;
+        this.nazwa = nazwa;
+        this.cena = cena;
+        this.waga = waga;
     }
 
     public void wcisnij(){

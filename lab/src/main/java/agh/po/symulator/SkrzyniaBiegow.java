@@ -6,21 +6,36 @@ public class SkrzyniaBiegow extends Komponent{
     double aktualnePrzelozenie;
     Sprzeglo sprzeglo;
 
-    SkrzyniaBiegow(int liczbaBiegow, Sprzeglo s){
+    public SkrzyniaBiegow(int liczbaBiegow, Sprzeglo s, String nazwa, int cena, int waga){
         this.iloscBiegow = liczbaBiegow;
         this.sprzeglo = s;
-        aktualnyBieg = 0;
+        this.aktualnyBieg = 0;
+        this.nazwa = nazwa;
+        this.cena = cena;
+        this.waga = waga;
     }
 
     public void zwiekszBieg() throws IllegalStateException{
-            if(sprzeglo.getStan() && aktualnyBieg<iloscBiegow){
-                aktualnyBieg += 1;
+        if (aktualnyBieg < iloscBiegow) {
+            try {
+                if (sprzeglo.getStan()) {
+                    aktualnyBieg += 1;
+                }
+            } catch (IllegalStateException e) {
+                System.out.println("Nie wcisnieto sprzegla");
+            }
         }
     }
 
     public void zmniejszBieg() throws IllegalStateException{
-            if (sprzeglo.getStan() && aktualnyBieg>-1){
-                aktualnyBieg -= 1;
+        if (aktualnyBieg > -1) {
+            try {
+                if (sprzeglo.getStan()) {
+                    aktualnyBieg -= 1;
+                }
+            } catch (IllegalStateException e) {
+                System.out.println("Nie wcisnieto sprzegla");
+            }
         }
     }
 
@@ -32,9 +47,9 @@ public class SkrzyniaBiegow extends Komponent{
         return aktualnePrzelozenie;
     }
 
-    public static void main(String[] args){
-        SkrzyniaBiegow skrzynia = new SkrzyniaBiegow(4, new Sprzeglo());
-        skrzynia.zwiekszBieg();
+    public Sprzeglo getSprzeglo(){
+        return sprzeglo;
     }
+
 
 }
