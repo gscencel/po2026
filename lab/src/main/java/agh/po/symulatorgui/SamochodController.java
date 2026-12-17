@@ -1,17 +1,23 @@
 package agh.po.symulatorgui;
 
 import agh.po.symulator.*;
+import javafx.application.Platform;
 import javafx.collections.FXCollections;
 import javafx.collections.ObservableList;
 import javafx.fxml.FXML;
+import javafx.fxml.FXMLLoader;
+import javafx.scene.Scene;
 import javafx.scene.control.Alert;
 import javafx.scene.control.Button;
 import javafx.scene.control.ComboBox;
 import javafx.scene.control.TextField;
 import javafx.scene.image.ImageView;
 import javafx.scene.layout.AnchorPane;
+import javafx.stage.Stage;
 
-public class SamochodController {
+import java.io.IOException;
+
+public class SamochodController implements SamochodListener {
     public TextField modelTextField;
     public TextField registrationNumberTextField;
     public TextField carWeightTextField;
@@ -48,7 +54,6 @@ public class SamochodController {
     @FXML
     private void onStartButton(){
         samochod.wlacz();
-        refresh();
     }
     @FXML
     private void onStopButton(){
@@ -65,7 +70,6 @@ public class SamochodController {
         } catch (Exception e){
             pokazBlad(e.getMessage());
         }
-        refresh();
     }
     @FXML
     private void onGearDownButton(){
@@ -74,26 +78,33 @@ public class SamochodController {
         } catch (Exception e){
             pokazBlad(e.getMessage());
         }
-        refresh();
     }
     @FXML
     private void onThrottleUpButton(){
         samochod.dodajGazu();
-        refresh();
     }
     @FXML
     private void onThrottleDownButton(){
         samochod.ujmijGazu();
-        refresh();
     }
     @FXML
     private void onPressClutchButton(){
         samochod.wcisnijSprzeglo();
-        refresh();
     }
     @FXML
     private void onReleaseClutchButton(){
         samochod.zwolnijSprzeglo();
+    }
+
+    @Override
+    public void update(){
+        Platform.runLater(() -> refresh());
+    }
+
+    private void ustawAktywny(Samochod nowy){
+        if (samochod != null) samochod.removeListener(this);
+        samochod=nowy;
+        if (samochod != null) samochod.addListener(this);
         refresh();
     }
 
@@ -117,21 +128,24 @@ public class SamochodController {
 
 
         carImageView.setTranslateX(samochod.getPozycja().getX());
-        carImageView.setTranslateX(samochod.getPozycja().getY());
+        carImageView.setTranslateY(samochod.getPozycja().getY());
     }
 
     public void initialize(){
-        samochody.add(new Samochod(new Silnik(7000, "1.8 VTEC", 1300, 100), new SkrzyniaBiegow(6, new Sprzeglo("Sachs", 650, 5), "6MT", 850, 65), new Pozycja(100,100),"KRA12345", "Honda Civic", 195, 1150));
-        samochody.add(new Samochod(new Silnik(5000, "1.9 TDI", 2300, 115), new SkrzyniaBiegow(5, new Sprzeglo("LUK", 1800, 8), "5MT", 1100, 70), new Pozycja(100,100), "WSZ6767X", "Volkswagen Golf IV", 185, 1270));
-        samochody.add(new Samochod(new Silnik(6000, "0.65 R2", 1500, 65), new SkrzyniaBiegow(4, new Sprzeglo("Valeo", 450, 4), "4MT", 1300, 55), new Pozycja(100,100), "GDA126P", "Polski Fiat 126p", 105, 640));
-        carComboBox.setItems(samochody);
-        carComboBox.getSelectionModel().selectFirst();
-        samochod = carComboBox.getSelectionModel().getSelectedItem();
-        refresh();
-        carComboBox.setOnAction(event -> {
-            samochod = carComboBox.getSelectionModel().getSelectedItem();
-            refresh();
+        mapPane.setOnMouseClicked(event -> {
+            Pozycja cel = new Pozycja(event.getX(), event.getY());
+            samochod.jedzDo(cel);
+            System.out.println(cel.getX() + "    " + cel.getY());
         });
+        samochody.add(new Samochod(new Silnik(7000, "1.8 VTEC", 1300, 100), new SkrzyniaBiegow(6, new Sprzeglo("Sachs", 650, 5), "6MT", 850, 65), new Pozycja(100,100),"KRA12345", "Honda Civic", 0.03, 1150));
+        samochody.add(new Samochod(new Silnik(5000, "1.9 TDI", 2300, 115), new SkrzyniaBiegow(5, new Sprzeglo("LUK", 1800, 8), "5MT", 1100, 70), new Pozycja(100,100), "WSZ6767X", "Volkswagen Golf IV", 0.027, 1270));
+        samochody.add(new Samochod(new Silnik(6000, "0.65 R2", 1500, 65), new SkrzyniaBiegow(4, new Sprzeglo("Valeo", 450, 4), "4MT", 1300, 55), new Pozycja(100,100), "GDA126P", "Polski Fiat 126p", 0.018, 640));
+        carComboBox.setItems(samochody);
+
+        carComboBox.setOnAction(event ->
+            ustawAktywny(carComboBox.getSelectionModel().getSelectedItem()));
+        carComboBox.getSelectionModel().selectFirst();
+        ustawAktywny(carComboBox.getSelectionModel().getSelectedItem());
         refresh();
     }
 
@@ -141,6 +155,19 @@ public class SamochodController {
         alert.setHeaderText(null);
         alert.setContentText(wiadomosc);
         alert.showAndWait();
+    }
+
+    @FXML
+    private void onAddCarButton() throws IOException{
+        FXMLLoader loader = new FXMLLoader(
+                getClass().getResource("dodaj-samochod-view.fxml")
+        );
+        Stage stage = new Stage();
+        stage.setScene(new Scene(loader.load()));
+        stage.setTitle("Dodaj nowy samochód");
+        DodajSamochodController ctrl = loader.getController();
+        ctrl.setMainController(this);
+        stage.show();
     }
 
 }

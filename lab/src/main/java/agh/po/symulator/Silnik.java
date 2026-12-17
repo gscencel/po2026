@@ -11,6 +11,8 @@ public class Silnik extends Komponent {
         this.waga = waga;
     }
 
+
+
     public void uruchom(){
         obroty = 800;
     }

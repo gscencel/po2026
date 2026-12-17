@@ -9,6 +9,13 @@ public class Pozycja {
         this.y = y;
     }
 
+    public boolean rowna(Pozycja dest){
+        if ((this.x < dest.getX() + 1e-6 && dest.getX() - 1e-6 < this.x) &&(this.y < dest.getY() + 1e-6 && dest.getY() - 1e-6 < this.y)){
+                return true;
+        }
+        else {return false;}
+    }
+
     public void przemiesc(double dt, double v, Pozycja cel){
         if ((dt>0) && (v>0)) {
             double odleglosc = Math.sqrt(Math.pow(cel.x - this.x, 2) + Math.pow(cel.y - this.y, 2));
@@ -41,7 +48,10 @@ public class Pozycja {
 
     public static void main(String[] args){
         Pozycja polozenie = new Pozycja(0,0);
-        polozenie.przemiesc(100, 0.1, new Pozycja(30, 50));
+        Pozycja cel = new Pozycja(3,4);
+        while ((polozenie.getX() != cel.getX()) && (polozenie.getY() != cel.getY())) {
+            polozenie.przemiesc(0.1, 10, cel);
+        }
         System.out.println(polozenie.getX());
         System.out.println(polozenie.getY());
     }
