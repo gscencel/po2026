@@ -96,6 +96,7 @@ public class SamochodController implements SamochodListener {
         samochod.zwolnijSprzeglo();
     }
 
+
     @Override
     public void update(){
         Platform.runLater(() -> refresh());
@@ -159,6 +160,7 @@ public class SamochodController implements SamochodListener {
 
     @FXML
     private void onAddCarButton() throws IOException{
+        System.out.println("KLIK");
         FXMLLoader loader = new FXMLLoader(
                 getClass().getResource("dodaj-samochod-view.fxml")
         );
@@ -168,6 +170,12 @@ public class SamochodController implements SamochodListener {
         DodajSamochodController ctrl = loader.getController();
         ctrl.setMainController(this);
         stage.show();
+    }
+
+    public void dodajSamochod(Samochod nowy){
+        samochody.add(nowy);
+        carComboBox.getSelectionModel().select(nowy);
+        ustawAktywny(nowy);
     }
 
 }

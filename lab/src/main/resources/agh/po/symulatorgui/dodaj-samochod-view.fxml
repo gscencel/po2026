@@ -91,11 +91,11 @@
         <Button fx:id="confirmButton"
                 text="Zatwierdź"
                 defaultButton="true"
-                onAction="#onConfirmButtonClick" />
+                onAction="#onConfirmButton" />
         <Button fx:id="cancelButton"
                 text="Anuluj"
                 cancelButton="true"
-                onAction="#onCancelButtonClick" />
+                onAction="#onCancelButton" />
     </HBox>
 
 </VBox>
