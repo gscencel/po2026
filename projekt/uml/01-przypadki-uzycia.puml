@@ -15,17 +15,18 @@ User <|-- Ekipa
 rectangle "System Obsługi Zgłoszeń Awarii Miejskiej Infrastruktury" {
 
   usecase "Zaloguj się" as UC_Login
+  usecase "Wyloguj się" as UC_Logout
 
-  package "Panel użytkownika" {
-    usecase "Zgłoszenie awarii" as UC_Zgloszenie
+  package "Panel mieszkańca" {
     usecase "Śledzenie statusu zgłoszenia" as UC_Status
+    usecase "Zgłoszenie awarii" as UC_Zgloszenie
   }
 
   package "Panel dyspozytora" {
     package "Zarządzanie zgłoszeniami" {
+      usecase "Przeglądanie listy zgłoszeń" as UC_ListaZgloszen
+      usecase "Ustalenie priorytetu i\nprzydzielenie ekipy" as UC_Obsluga
       usecase "Odrzucenie zgłoszenia" as UC_Odrzucenie
-      usecase "Ustalenie priorytetu awarii" as UC_Priorytet
-      usecase "Przydzielenie zadania do ekipy" as UC_Przydzial
     }
     package "Zarządzanie użytkownikami" {
       usecase "Zarządzanie kontami użytkowników" as UC_Konta
@@ -40,6 +41,7 @@ rectangle "System Obsługi Zgłoszeń Awarii Miejskiej Infrastruktury" {
 }
 
 User --> UC_Login
+User --> UC_Logout
 
 note right of UC_Login
   **Warunek wstępny (precondition):**
@@ -48,24 +50,29 @@ note right of UC_Login
   uprzedniego zalogowania.
 end note
 
-Mieszkaniec --> UC_Zgloszenie
 Mieszkaniec --> UC_Status
+Mieszkaniec --> UC_Zgloszenie
 
+Dyspozytor --> UC_ListaZgloszen
+Dyspozytor --> UC_Obsluga
 Dyspozytor --> UC_Odrzucenie
-Dyspozytor --> UC_Priorytet
-Dyspozytor --> UC_Przydzial
 Dyspozytor --> UC_Konta
+
+note right of UC_Konta
+  Przegląd listy użytkowników,
+  dodawanie (login, hasło, rola)
+  oraz usuwanie zaznaczonego konta.
+end note
 
 Ekipa --> UC_Zadania
 Ekipa --> UC_ZmianaStatusu
-Ekipa --> UC_Dokumentacja
 UC_Dokumentacja .> UC_ZmianaStatusu : <<extend>>
 
 note bottom of UC_Dokumentacja
-  **Punkt rozszerzenia:**
-  Wywoływane automatycznie po zmianie
-  statusu na "Zakończone" lub ręcznie
-  z panelu ekipy technicznej.
+  **Warunek rozszerzenia:**
+  Wymagane i wywoływane wyłącznie
+  przy zmianie statusu na "Zakończone"
+  (opis naprawy jako dokumentacja).
 end note
 
 @enduml

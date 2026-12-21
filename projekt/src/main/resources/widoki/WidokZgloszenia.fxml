@@ -1,14 +1,60 @@
 <?xml version="1.0" encoding="UTF-8"?>
 
-<?import java.lang.*?>
-<?import java.util.*?>
-<?import javafx.scene.*?>
-<?import javafx.scene.control.*?>
-<?import javafx.scene.layout.*?>
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.Button?>
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.control.TextArea?>
+<?import javafx.scene.control.TextField?>
+<?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.VBox?>
+<?import javafx.scene.text.Font?>
 
-<AnchorPane xmlns="http://javafx.com/javafx"
-            xmlns:fx="http://javafx.com/fxml"
-            fx:controller="pl.systemawarii.client.KlientApp"
-            prefHeight="400.0" prefWidth="600.0">
+<VBox prefHeight="440.0" prefWidth="460.0" spacing="12.0"
+      xmlns="http://javafx.com/javafx"
+      xmlns:fx="http://javafx.com/fxml/1"
+      fx:controller="pl.systemawarii.client.widok.WidokZgloszenia">
 
-</AnchorPane>
+    <padding>
+        <Insets bottom="24.0" left="28.0" right="28.0" top="24.0" />
+    </padding>
+
+    <children>
+        <Label text="Nowe zgłoszenie awarii">
+            <font>
+                <Font name="System Bold" size="20.0" />
+            </font>
+        </Label>
+
+        <VBox spacing="5.0">
+            <children>
+                <Label text="Kategoria:" />
+                <TextField fx:id="kategoriaField" />
+            </children>
+        </VBox>
+
+        <VBox spacing="5.0">
+            <children>
+                <Label text="Lokalizacja:" />
+                <TextField fx:id="lokalizacjaField" />
+            </children>
+        </VBox>
+
+        <VBox spacing="5.0" VBox.vgrow="ALWAYS">
+            <children>
+                <Label text="Opis awarii:" />
+                <TextArea fx:id="opisArea" prefRowCount="5" wrapText="true" VBox.vgrow="ALWAYS" />
+            </children>
+        </VBox>
+
+        <Label fx:id="bladLabel" minHeight="18.0" textFill="#c0392b" wrapText="true" />
+
+        <HBox alignment="CENTER_RIGHT" spacing="10.0">
+            <children>
+                <Button fx:id="anulujButton" cancelButton="true" mnemonicParsing="false"
+                        onAction="#anuluj" text="Anuluj" />
+                <Button fx:id="dodajButton" defaultButton="true" mnemonicParsing="false"
+                        onAction="#obsluzZgloszenie" text="Dodaj zgłoszenie" />
+            </children>
+        </HBox>
+    </children>
+</VBox>

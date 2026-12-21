@@ -1,14 +1,81 @@
 <?xml version="1.0" encoding="UTF-8"?>
 
-<?import java.lang.*?>
-<?import java.util.*?>
-<?import javafx.scene.*?>
-<?import javafx.scene.control.*?>
-<?import javafx.scene.layout.*?>
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.Button?>
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.control.TableColumn?>
+<?import javafx.scene.control.TableView?>
+<?import javafx.scene.layout.BorderPane?>
+<?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.Region?>
+<?import javafx.scene.layout.VBox?>
+<?import javafx.scene.text.Font?>
 
-<AnchorPane xmlns="http://javafx.com/javafx"
-            xmlns:fx="http://javafx.com/fxml"
-            fx:controller="pl.systemawarii.client.KlientApp"
-            prefHeight="400.0" prefWidth="600.0">
+<BorderPane prefHeight="540.0" prefWidth="1060.0"
+            xmlns="http://javafx.com/javafx"
+            xmlns:fx="http://javafx.com/fxml/1"
+            fx:controller="pl.systemawarii.client.widok.WidokListyZgloszen">
 
-</AnchorPane>
+    <padding>
+        <Insets bottom="20.0" left="20.0" right="20.0" top="20.0" />
+    </padding>
+
+    <top>
+        <HBox alignment="CENTER_LEFT" spacing="12.0">
+            <BorderPane.margin>
+                <Insets bottom="12.0" />
+            </BorderPane.margin>
+            <children>
+                <Label text="Lista zgłoszeń">
+                    <font>
+                        <Font name="System Bold" size="20.0" />
+                    </font>
+                </Label>
+                <Region HBox.hgrow="ALWAYS" />
+                <Label fx:id="uzytkownikLabel" text="Zalogowano jako: -" textFill="#555555" />
+                <Button fx:id="wylogujButton" mnemonicParsing="false"
+                        onAction="#wyloguj" text="Wyloguj" />
+            </children>
+        </HBox>
+    </top>
+
+    <center>
+        <TableView fx:id="zgloszeniaTable">
+            <columns>
+                <TableColumn fx:id="idColumn" prefWidth="45.0" text="ID" />
+                <TableColumn fx:id="kategoriaColumn" prefWidth="115.0" text="Kategoria" />
+                <TableColumn fx:id="opisColumn" prefWidth="180.0" text="Opis" />
+                <TableColumn fx:id="lokalizacjaColumn" prefWidth="130.0" text="Lokalizacja" />
+                <TableColumn fx:id="statusColumn" prefWidth="100.0" text="Status" />
+                <TableColumn fx:id="priorytetColumn" prefWidth="80.0" text="Priorytet" />
+                <TableColumn fx:id="idMieszkancaColumn" prefWidth="95.0" text="ID mieszkańca" />
+                <TableColumn fx:id="idPracownikaColumn" prefWidth="95.0" text="ID pracownika" />
+                <TableColumn fx:id="powodOdrzuceniaColumn" prefWidth="155.0" text="Powód odrzucenia" />
+            </columns>
+        </TableView>
+    </center>
+
+    <bottom>
+        <VBox spacing="8.0">
+            <BorderPane.margin>
+                <Insets top="12.0" />
+            </BorderPane.margin>
+            <children>
+                <Label fx:id="bladLabel" minHeight="18.0" textFill="#c0392b" wrapText="true" />
+                <HBox alignment="CENTER_LEFT" spacing="10.0">
+                    <children>
+                        <Button fx:id="obsluzButton" mnemonicParsing="false"
+                                onAction="#obsluzWybraneZgloszenie" text="Obsłuż zgłoszenie" />
+                        <Button fx:id="odrzucButton" mnemonicParsing="false"
+                                onAction="#obsluzOdrzucenie" text="Odrzuć" />
+                        <Button fx:id="odswiezButton" mnemonicParsing="false"
+                                onAction="#odswiezListe" text="Odśwież" />
+                        <Region HBox.hgrow="ALWAYS" />
+                        <Button fx:id="kontaButton" mnemonicParsing="false"
+                                onAction="#otworzZarzadzanieKontami" text="Zarządzanie użytkownikami" />
+                    </children>
+                </HBox>
+            </children>
+        </VBox>
+    </bottom>
+</BorderPane>
