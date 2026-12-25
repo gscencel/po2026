@@ -172,7 +172,7 @@
                 <Label text="Samochód:" />
                 <ComboBox fx:id="carComboBox" prefWidth="200.0" />
                 <Button fx:id="addCarButton" text="Dodaj nowy" onAction="#onAddCarButton" />
-                <Button fx:id="removeCarButton" text="Usuń" />
+                <Button fx:id="removeCarButton" text="Usuń" onAction="#onRemoveCarButton" />
             </HBox>
 
             <!-- Przestrzeń mapy z ikoną samochodu -->

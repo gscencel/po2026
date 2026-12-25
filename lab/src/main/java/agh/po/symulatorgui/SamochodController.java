@@ -160,7 +160,6 @@ public class SamochodController implements SamochodListener {
 
     @FXML
     private void onAddCarButton() throws IOException{
-        System.out.println("KLIK");
         FXMLLoader loader = new FXMLLoader(
                 getClass().getResource("dodaj-samochod-view.fxml")
         );
@@ -170,6 +169,16 @@ public class SamochodController implements SamochodListener {
         DodajSamochodController ctrl = loader.getController();
         ctrl.setMainController(this);
         stage.show();
+    }
+
+    @FXML
+    private void onRemoveCarButton(){
+        if (carComboBox.getSelectionModel().getSelectedItem() != null) {
+            samochody.remove(carComboBox.getSelectionModel().getSelectedItem());
+        }
+        else{
+            pokazBlad("Nie wybrano samochodu");
+        }
     }
 
     public void dodajSamochod(Samochod nowy){
