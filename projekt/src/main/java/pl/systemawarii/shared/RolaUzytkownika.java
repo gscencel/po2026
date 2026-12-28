@@ -1,4 +1,7 @@
 package pl.systemawarii.shared;
 
-public class RolaUzytkownika {
+public enum RolaUzytkownika {
+    MIESZKANIEC,
+    DYSPOZYTOR,
+    PRACOWNIK_EKIPY
 }
