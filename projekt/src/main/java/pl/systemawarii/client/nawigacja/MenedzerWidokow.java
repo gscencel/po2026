@@ -9,91 +9,103 @@ import pl.systemawarii.client.widok.WidokObslugiZgloszenia;
 import pl.systemawarii.client.widok.WidokZmianyStatusu;
 
 import java.io.IOException;
+import java.net.URL;
 
 public class MenedzerWidokow {
-
     private static Stage glowneOkno;
 
-    // Wywoływane raz przy starcie aplikacji w KlientApp
     public static void ustawGlowneOkno(Stage stage) {
         glowneOkno = stage;
     }
 
-    // 1. Przełączanie widoku w tym samym oknie
-    public static void przelaczWidok(String nazwaPliku, String tytul) {
+    public static void przelaczWidok(String plikFxml, String tytul) {
+        if (glowneOkno == null) {
+            System.err.println("Główne okno nie zostało ustawione w MenedzerWidokow.");
+            return;
+        }
         try {
-            FXMLLoader loader = new FXMLLoader(
-                    MenedzerWidokow.class.getResource("/widoki/" + nazwaPliku)
-            );
+            FXMLLoader loader = utworzLoader(plikFxml);
+            if (loader == null) {
+                return;
+            }
             Parent root = loader.load();
-            glowneOkno.setTitle(tytul);
             glowneOkno.setScene(new Scene(root));
+            glowneOkno.setTitle(tytul);
+            glowneOkno.sizeToScene();
             glowneOkno.centerOnScreen();
             glowneOkno.show();
         } catch (IOException e) {
-            throw new RuntimeException("Nie udało się załadować widoku: " + nazwaPliku, e);
+            System.err.println("Nie udało się wczytać widoku " + plikFxml + ": " + e.getMessage());
         }
     }
 
-    // 2. Otwieranie prostego okienka modalnego (np. WidokZgloszenia, WidokDodawaniaUzytkownika)
-    public static void otworzOknoModalne(String nazwaPliku, String tytul) {
+    public static void otworzOknoModalne(String plikFxml, String tytul) {
         try {
-            FXMLLoader loader = new FXMLLoader(
-                    MenedzerWidokow.class.getResource("/widoki/" + nazwaPliku)
-            );
+            FXMLLoader loader = utworzLoader(plikFxml);
+            if (loader == null) {
+                return;
+            }
             Parent root = loader.load();
-            Stage okno = new Stage();
-            okno.setTitle(tytul);
-            okno.initOwner(glowneOkno);
-            okno.initModality(Modality.APPLICATION_MODAL);
-            okno.setScene(new Scene(root));
+            Stage okno = utworzOknoModalne(root, tytul);
             okno.showAndWait();
         } catch (IOException e) {
-            throw new RuntimeException("Nie udało się otworzyć okna: " + nazwaPliku, e);
+            System.err.println("Nie udało się otworzyć okna " + plikFxml + ": " + e.getMessage());
         }
     }
 
-    // 3. Przykład okienka, do którego trzeba przekazać dane (np. idZgloszenia)
     public static void otworzObslugeZgloszenia(int idZgloszenia) {
         try {
-            FXMLLoader loader = new FXMLLoader(
-                    MenedzerWidokow.class.getResource("/widoki/WidokObslugiZgloszenia.fxml")
-            );
+            FXMLLoader loader = utworzLoader("WidokObslugiZgloszenia.fxml");
+            if (loader == null) {
+                return;
+            }
             Parent root = loader.load();
-
             WidokObslugiZgloszenia kontroler = loader.getController();
-            kontroler.otworzFormularz(idZgloszenia); // ustawiamy ID PRZED pokazaniem okna
+            kontroler.ustawIdZgloszenia(idZgloszenia);
 
-            Stage okno = new Stage();
-            okno.setTitle("Obsługa zgłoszenia");
-            okno.initOwner(glowneOkno);
-            okno.initModality(Modality.APPLICATION_MODAL);
-            okno.setScene(new Scene(root));
+            Stage okno = utworzOknoModalne(root, "Obsługa zgłoszenia");
             okno.showAndWait();
         } catch (IOException e) {
-            throw new RuntimeException("Nie udało się otworzyć obsługi zgłoszenia", e);
+            System.err.println("Nie udało się otworzyć okna obsługi zgłoszenia: " + e.getMessage());
         }
     }
 
-    // 4. Okienko zmiany statusu z przekazaniem idZgloszenia
     public static void otworzZmianeStatusu(int idZgloszenia) {
         try {
-            FXMLLoader loader = new FXMLLoader(
-                    MenedzerWidokow.class.getResource("/widoki/WidokZmianyStatusu.fxml")
-            );
+            FXMLLoader loader = utworzLoader("WidokZmianyStatusu.fxml");
+            if (loader == null) {
+                return;
+            }
             Parent root = loader.load();
-
             WidokZmianyStatusu kontroler = loader.getController();
-            kontroler.otworzFormularz(idZgloszenia);
+            kontroler.ustawIdZgloszenia(idZgloszenia);
 
-            Stage okno = new Stage();
-            okno.setTitle("Zmiana statusu zgłoszenia");
-            okno.initOwner(glowneOkno);
-            okno.initModality(Modality.APPLICATION_MODAL);
-            okno.setScene(new Scene(root));
+            Stage okno = utworzOknoModalne(root, "Zmiana statusu zgłoszenia");
             okno.showAndWait();
         } catch (IOException e) {
-            throw new RuntimeException("Nie udało się otworzyć zmiany statusu", e);
+            System.err.println("Nie udało się otworzyć okna zmiany statusu: " + e.getMessage());
         }
+    }
+
+    private static FXMLLoader utworzLoader(String plikFxml) {
+        String sciezka = "/widoki/" + plikFxml;
+        URL zasob = MenedzerWidokow.class.getResource(sciezka);
+        if (zasob == null) {
+            System.err.println("Nie znaleziono pliku FXML: " + sciezka);
+            return null;
+        }
+        return new FXMLLoader(zasob);
+    }
+
+    private static Stage utworzOknoModalne(Parent root, String tytul) {
+        Stage okno = new Stage();
+        okno.setTitle(tytul);
+        okno.setScene(new Scene(root));
+        okno.initModality(Modality.APPLICATION_MODAL);
+        if (glowneOkno != null) {
+            okno.initOwner(glowneOkno);
+        }
+        okno.setResizable(false);
+        return okno;
     }
 }
