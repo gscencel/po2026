@@ -1,4 +1,8 @@
 package pl.systemawarii.shared;
 
-public class StatusZgloszenia {
+public enum StatusZgloszenia {
+    NOWE,
+    W_TRAKCIE,
+    ZAKONCZONE,
+    ODRZUCONE
 }
