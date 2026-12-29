@@ -1,0 +1,35 @@
+[
+  {
+    "id": 1,
+    "kategoria": "Awaria oświetlenia",
+    "opis": "Uszkodzona latarnia przy przejściu dla pieszych",
+    "lokalizacja": "Kraków, Armii Krajowej 30",
+    "status": "ZAKONCZONE",
+    "priorytet": "Średni",
+    "idMieszkanca": 2,
+    "idPracownika": 3,
+    "dokumentacja": {
+      "opisNaprawy": "Wymieniono źródło światła"
+    }
+  },
+  {
+    "id": 2,
+    "kategoria": "Awaria sieci wodociągowej",
+    "opis": "Pęknięcie rury, woda wylewa się na chodnik i jezdnię",
+    "lokalizacja": "Kraków, Nawojki 55a",
+    "status": "ODRZUCONE",
+    "powodOdrzucenia": "Nie stwierdzono awarii",
+    "idMieszkanca": 4,
+    "idPracownika": 0
+  },
+  {
+    "id": 3,
+    "kategoria": "Uszkodzenie nawierzchni",
+    "opis": "Ubytek asfaltu o średnicy 50 cm",
+    "lokalizacja": "Wieliczka, Krakowska 15",
+    "status": "ODRZUCONE",
+    "powodOdrzucenia": "Bo tak",
+    "idMieszkanca": 2,
+    "idPracownika": 0
+  }
+]
