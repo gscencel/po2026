@@ -51,6 +51,7 @@
                 <TableColumn fx:id="idMieszkancaColumn" prefWidth="95.0" text="ID mieszkańca" />
                 <TableColumn fx:id="idPracownikaColumn" prefWidth="95.0" text="ID pracownika" />
                 <TableColumn fx:id="powodOdrzuceniaColumn" prefWidth="155.0" text="Powód odrzucenia" />
+                <TableColumn fx:id="opisNaprawyColumn" prefWidth="160.0" text="Opis naprawy" />
             </columns>
         </TableView>
     </center>

@@ -4,5 +4,17 @@
     "login": "admin",
     "haslo": "$2a$10$tNT6x6mWx/TFoqzjCCqWmum48ymAJvBwwfpIQ42oNHZ9YpxsYpD72",
     "rola": "DYSPOZYTOR"
+  },
+  {
+    "id": 2,
+    "login": "user1",
+    "haslo": "$2a$10$dIw5j0NRQeqFmnegDy/ThOVjaJN21X4Q8wZSu/UvU0RNfvEn8g3rK",
+    "rola": "MIESZKANIEC"
+  },
+  {
+    "id": 3,
+    "login": "worker1",
+    "haslo": "$2a$10$ityr33YOmoXiKMRUfNnI8.oxuOXZno.pU0ay/7DMkUJW09QMT5g/m",
+    "rola": "PRACOWNIK_EKIPY"
   }
 ]

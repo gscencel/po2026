@@ -17,6 +17,7 @@ import pl.systemawarii.client.nawigacja.SesjaUzytkownika;
 import pl.systemawarii.shared.StatusZgloszenia;
 import pl.systemawarii.shared.Uzytkownik;
 import pl.systemawarii.shared.Zgloszenie;
+import pl.systemawarii.shared.DokumentacjaNaprawy;
 
 import java.util.List;
 import java.util.Optional;
@@ -60,6 +61,9 @@ public class WidokListyZgloszen {
     private TableColumn<Zgloszenie, String> powodOdrzuceniaColumn;
 
     @FXML
+    private TableColumn<Zgloszenie, String> opisNaprawyColumn;
+
+    @FXML
     private Label bladLabel;
 
     @FXML
@@ -101,6 +105,12 @@ public class WidokListyZgloszen {
         });
         powodOdrzuceniaColumn.setCellValueFactory(dane ->
                 new SimpleStringProperty(pusteJakoMyslnik(dane.getValue().getPowodOdrzucenia())));
+
+        opisNaprawyColumn.setCellValueFactory(dane -> {
+            DokumentacjaNaprawy dokumentacja = dane.getValue().getDokumentacja();
+            String opisNaprawy = (dokumentacja == null) ? null : dokumentacja.getOpisNaprawy();
+            return new SimpleStringProperty(pusteJakoMyslnik(opisNaprawy));
+        });
 
         Uzytkownik zalogowany = SesjaUzytkownika.pobierzZalogowanego();
         if (zalogowany != null) {
