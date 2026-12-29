@@ -4,27 +4,42 @@ autonumber
 
 title Przypadek użycia: Dodanie dokumentacji po naprawie (Pracownik Ekipy)
 
-actor "Pracownik Ekipy" as Ekipa
-participant "WidokDokumentacji" as Widok
+actor "Pracownik Ekipy" as Pracownik
+participant "WidokZmianyStatusu" as Widok
+participant "KlientZgloszen" as Klient
+participant "KlientHTTP" as HTTP
+participant "SerwerHTTP" as Serwer
+participant "KontrolerZgloszen" as Kontroler
 participant "SerwisZgloszen" as Serwis
 participant "RepozytoriumZgloszen" as Repo
-entity "Plik JSON\n(zgloszenia.json)" as Plik
+entity "Plik JSON\n(dane/zgloszenia.json)" as Plik
 
-ref over Ekipa, Widok : Zaloguj się (Pracownik Ekipy)
+ref over Pracownik, Widok : Zmiana statusu realizacji (Pracownik Ekipy)
 
-Ekipa -> Widok : otworzFormularzDokumentacji(idZgloszenia)
+note over Widok
+  Warunek rozszerzenia (<<extend>>):
+  wywoływane wyłącznie przy zmianie
+  statusu na ZAKONCZONE
+end note
+
+Pracownik -> Widok : zapiszZmianeStatusu(idZgloszenia, ZAKONCZONE, opisNaprawy)
 activate Widok
-Widok --> Ekipa : wyswietlFormularzDokumentacji()
 
-Ekipa -> Widok : wprowadzDokumentacje(idZgloszenia, opisNaprawy, zalaczniki)
-
-Widok -> Serwis : dodajDokumentacje(idZgloszenia, daneDokumentacji)
+Widok -> Klient : dodajDokumentacje(idZgloszenia, dokumentacja)
+activate Klient
+Klient -> HTTP : wyslijPut("/api/zgloszenia/{id}/dokumentacja", daneJSON)
+activate HTTP
+HTTP -> Serwer : HTTP PUT /api/zgloszenia/{id}/dokumentacja
+activate Serwer
+Serwer -> Kontroler : obsluzDodanieDokumentacji(idZgloszenia, zadanieJSON)
+activate Kontroler
+Kontroler -> Serwis : dodajDokumentacje(idZgloszenia, dokumentacja)
 activate Serwis
 
-Serwis -> Serwis : walidujDokumentacje(daneDokumentacji)
+Serwis -> Serwis : walidujDokumentacje(dokumentacja)
 
-alt poprawne dane dokumentacji
-    Serwis -> Repo : zapiszDokumentacje(idZgloszenia, daneDokumentacji)
+alt poprawne dane (podano opis naprawy)
+    Serwis -> Repo : zapiszDokumentacje(idZgloszenia, dokumentacja)
     activate Repo
 
     Repo -> Plik : odczytajDane()
@@ -40,14 +55,25 @@ alt poprawne dane dokumentacji
     Repo --> Serwis : wynik (zapisano)
     deactivate Repo
 
-    Serwis --> Widok : wynik (sukces)
-    Widok --> Ekipa : wyswietlPotwierdzenieDodaniaDokumentacji()
-else niekompletne lub błędne dane
-    Serwis --> Widok : wynik (błąd walidacji)
-    Widok --> Ekipa : wyswietlKomunikatOBledzie()
+    Serwis --> Kontroler : true
+    Kontroler --> Serwer : "true"
+    Serwer --> HTTP : HTTP 200 ("true")
+    HTTP --> Klient : "true"
+    Klient --> Widok : wynik (sukces)
+else brak opisu lub błędne dane
+    Serwis --> Kontroler : false
+    Kontroler --> Serwer : "false"
+    Serwer --> HTTP : HTTP 400 ("false")
+    HTTP --> Klient : "false"
+    Klient --> Widok : wynik (błąd walidacji)
+    Widok --> Pracownik : wyswietlKomunikatOBledzie()
 end
 
 deactivate Serwis
+deactivate Kontroler
+deactivate Serwer
+deactivate HTTP
+deactivate Klient
 deactivate Widok
 
 @enduml

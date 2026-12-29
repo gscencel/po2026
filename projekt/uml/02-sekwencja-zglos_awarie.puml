@@ -5,51 +5,89 @@ autonumber
 title Przypadek użycia: Zgłoszenie awarii (Mieszkaniec)
 
 actor "Mieszkaniec" as Mieszkaniec
+participant "WidokStatusuZgloszen" as WidokStatus
 participant "WidokZgloszenia" as Widok
+participant "KlientZgloszen" as Klient
+participant "KlientHTTP" as HTTP
+participant "SerwerHTTP" as Serwer
+participant "KontrolerZgloszen" as Kontroler
 participant "SerwisZgloszen" as Serwis
 participant "RepozytoriumZgloszen" as Repo
-entity "Plik JSON\n(zgloszenia.json)" as Plik
+entity "Plik JSON\n(dane/zgloszenia.json)" as Plik
 
-ref over Mieszkaniec, Widok : Zaloguj się (Mieszkaniec)
+ref over Mieszkaniec, WidokStatus : Zaloguj się (Mieszkaniec)
 
-Mieszkaniec -> Widok : otworzFormularzZgloszenia()
+Mieszkaniec -> WidokStatus : otworzNoweZgloszenie()
+activate WidokStatus
+WidokStatus -> Widok : otworzFormularzZgloszenia()
 activate Widok
-Widok --> Mieszkaniec : wyswietlFormularz()
 
 Mieszkaniec -> Widok : wprowadzDaneAwarii(kategoria, opis, lokalizacja)
 
-Widok -> Serwis : utworzZgloszenie(daneZgloszenia)
+Widok -> Klient : utworzZgloszenie(zgloszenie)
+activate Klient
+Klient -> HTTP : wyslijPost("/api/zgloszenia", daneJSON)
+activate HTTP
+HTTP -> Serwer : HTTP POST /api/zgloszenia
+activate Serwer
+Serwer -> Kontroler : obsluzUtworzenieZgloszenia(zadanieJSON)
+activate Kontroler
+Kontroler -> Serwis : utworzZgloszenie(zgloszenie)
 activate Serwis
 
-Serwis -> Serwis : walidujDane(daneZgloszenia)
+Serwis -> Serwis : walidujDane(zgloszenie)
 
 alt poprawne dane zgłoszenia
-    Serwis -> Serwis : nadajIdIStatus(id, "Nowe")
-
-    Serwis -> Repo : zapiszZgloszenie(zgloszenie)
+    Serwis -> Serwis : nadajIdIStatus(zgloszenie)
+    Serwis -> Repo : pobierzWszystkieZgloszenia()
     activate Repo
-
     Repo -> Plik : odczytajDane()
     activate Plik
     Plik --> Repo : lista zgloszen (JSON)
     deactivate Plik
+    Repo --> Serwis : List<Zgloszenie>
+    deactivate Repo
 
+    note over Serwis
+      Nadanie kolejnego ID oraz
+      ustawienie status = NOWE
+    end note
+
+    Serwis -> Repo : zapiszZgloszenie(zgloszenie)
+    activate Repo
+    Repo -> Plik : odczytajDane()
+    activate Plik
+    Plik --> Repo : lista zgloszen (JSON)
+    deactivate Plik
     Repo -> Plik : zapiszDane(zaktualizowanaListaJSON)
     activate Plik
     Plik --> Repo : potwierdzenie zapisu
     deactivate Plik
-
     Repo --> Serwis : wynik (zapisano)
     deactivate Repo
 
-    Serwis --> Widok : wynik (sukces, idZgloszenia)
-    Widok --> Mieszkaniec : wyswietlPotwierdzenie(idZgloszenia)
-else niekompletne lub błędne dane
-    Serwis --> Widok : wynik (błąd walidacji)
+    Serwis --> Kontroler : idZgloszenia
+    Kontroler --> Serwer : idZgloszeniaJSON
+    Serwer --> HTTP : HTTP 201 (idZgloszeniaJSON)
+    HTTP --> Klient : idZgloszeniaJSON
+    Klient --> Widok : idZgloszenia
+    Widok --> Mieszkaniec : zamknijFormularz()
+    WidokStatus --> Mieszkaniec : odswiezListeZgloszen()
+else brak wymaganych pól lub błędne dane
+    Serwis --> Kontroler : -1
+    Kontroler --> Serwer : "-1"
+    Serwer --> HTTP : HTTP 400 ("-1")
+    HTTP --> Klient : "-1"
+    Klient --> Widok : wynik (błąd walidacji)
     Widok --> Mieszkaniec : wyswietlKomunikatOBledzie()
 end
 
 deactivate Serwis
+deactivate Kontroler
+deactivate Serwer
+deactivate HTTP
+deactivate Klient
 deactivate Widok
+deactivate WidokStatus
 
 @enduml

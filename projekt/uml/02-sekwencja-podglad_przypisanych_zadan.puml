@@ -4,20 +4,36 @@ autonumber
 
 title Przypadek użycia: Podgląd przypisanych zadań (Pracownik Ekipy)
 
-actor "Pracownik Ekipy" as Ekipa
+actor "Pracownik Ekipy" as Pracownik
 participant "WidokPrzypisanychZadan" as Widok
+participant "KlientZgloszen" as Klient
+participant "KlientHTTP" as HTTP
+participant "SerwerHTTP" as Serwer
+participant "KontrolerZgloszen" as Kontroler
 participant "SerwisZgloszen" as Serwis
 participant "RepozytoriumZgloszen" as Repo
-entity "Plik JSON\n(zgloszenia.json)" as Plik
+entity "Plik JSON\n(dane/zgloszenia.json)" as Plik
 
-ref over Ekipa, Widok : Zaloguj się (Pracownik Ekipy)
+ref over Pracownik, Widok : Zaloguj się (Pracownik Ekipy)
 
-Ekipa -> Widok : otworzPrzypisaneZadania(idPracownika)
+note over Widok
+  Wywoływane przy otwarciu panelu
+  oraz po kliknięciu Odśwież - odswiezListe()
+end note
+
+Pracownik -> Widok : otworzPrzypisaneZadania(idPracownika)
 activate Widok
 
-Widok -> Serwis : pobierzZadaniaPracownika(idPracownika)
+Widok -> Klient : pobierzZadaniaPracownika(idPracownika)
+activate Klient
+Klient -> HTTP : wyslijGet("/api/zgloszenia/pracownik/{id}")
+activate HTTP
+HTTP -> Serwer : HTTP GET /api/zgloszenia/pracownik/{id}
+activate Serwer
+Serwer -> Kontroler : obsluzPobranieZadanPracownika(idPracownika)
+activate Kontroler
+Kontroler -> Serwis : pobierzZadaniaPracownika(idPracownika)
 activate Serwis
-
 Serwis -> Repo : pobierzZgloszeniaDlaPracownika(idPracownika)
 activate Repo
 
@@ -26,18 +42,20 @@ activate Plik
 Plik --> Repo : lista zgloszen (JSON)
 deactivate Plik
 
-Repo --> Serwis : listaZgloszen
+Repo --> Serwis : List<Zgloszenie>
 deactivate Repo
-
-alt znaleziono przypisane zadania
-    Serwis --> Widok : listaPrzypisanychZadan
-    Widok --> Ekipa : wyswietlListeZadan(listaPrzypisanychZadan)
-else brak przypisanych zadań
-    Serwis --> Widok : pustaLista
-    Widok --> Ekipa : wyswietlKomunikatBrakuZadan()
-end
-
+Serwis --> Kontroler : List<Zgloszenie>
 deactivate Serwis
+Kontroler --> Serwer : listaJSON
+deactivate Kontroler
+Serwer --> HTTP : HTTP 200 (listaJSON)
+deactivate Serwer
+HTTP --> Klient : listaJSON
+deactivate HTTP
+Klient --> Widok : List<Zgloszenie>
+deactivate Klient
+
+Widok --> Pracownik : wyswietlPrzypisaneZadania()
 deactivate Widok
 
 @enduml

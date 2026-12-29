@@ -1,0 +1,54 @@
+@startuml
+skinparam actorStyle awesome
+autonumber
+
+title Przypadek użycia: Wyloguj się (Użytkownik)
+
+actor "Użytkownik" as Uzytkownik
+participant "AktywnyWidok\n(Status / Lista / Zadania)" as Widok
+participant "KlientUzytkownikow" as Klient
+participant "KlientHTTP" as HTTP
+participant "SerwerHTTP" as Serwer
+participant "KontrolerUzytkownikow" as Kontroler
+participant "SerwisUzytkownikow" as Serwis
+participant "WidokLogowania" as WidokLog
+
+ref over Uzytkownik, Widok : Zaloguj się (Użytkownik)
+
+Uzytkownik -> Widok : wyloguj()
+activate Widok
+
+Widok -> Klient : wyloguj(idUzytkownika)
+activate Klient
+Klient -> HTTP : wyslijPost("/api/wylogowanie", daneJSON)
+activate HTTP
+HTTP -> Serwer : HTTP POST /api/wylogowanie
+activate Serwer
+Serwer -> Kontroler : obsluzWylogowanie(zadanieJSON)
+activate Kontroler
+Kontroler -> Serwis : wyloguj(idUzytkownika)
+activate Serwis
+
+Serwis --> Kontroler : void
+deactivate Serwis
+Kontroler --> Serwer : "true"
+deactivate Kontroler
+Serwer --> HTTP : HTTP 200 ("true")
+deactivate Serwer
+HTTP --> Klient : "true"
+deactivate HTTP
+Klient --> Widok : wynik (sukces)
+deactivate Klient
+
+note over Widok
+  Wyczyszczenie danych w SesjaUzytkownika
+end note
+
+Widok -> WidokLog : otworzFormularzLogowania()
+activate WidokLog
+WidokLog --> Uzytkownik : wyswietlEkranLogowania()
+deactivate WidokLog
+
+deactivate Widok
+
+@enduml

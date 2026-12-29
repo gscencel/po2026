@@ -1,0 +1,136 @@
+@startuml
+skinparam actorStyle awesome
+autonumber
+
+title Przypadek użycia: Ustalenie priorytetu i przydzielenie ekipy (Dyspozytor)
+
+actor "Dyspozytor" as Dyspozytor
+participant "WidokListyZgloszen" as WidokLista
+participant "WidokObslugiZgloszenia" as Widok
+participant "KlientUzytkownikow" as KlientU
+participant "KlientZgloszen" as KlientZ
+participant "KlientHTTP" as HTTP
+participant "SerwerHTTP" as Serwer
+participant "KontrolerZgloszen" as Kontroler
+participant "SerwisZgloszen" as Serwis
+participant "RepozytoriumZgloszen" as Repo
+entity "Plik JSON\n(dane/zgloszenia.json)" as Plik
+
+ref over Dyspozytor, WidokLista : Zaloguj się (Dyspozytor)
+
+Dyspozytor -> WidokLista : otworzObslugeZgloszenia(idZgloszenia)
+activate WidokLista
+WidokLista -> Widok : otworzFormularz(idZgloszenia)
+activate Widok
+
+Widok -> KlientU : pobierzUzytkownikow()
+activate KlientU
+ref over KlientU, Serwer : Pobranie listy użytkowników (filtr: PRACOWNIK_EKIPY)
+KlientU --> Widok : lista pracownikow ekipy
+deactivate KlientU
+
+Dyspozytor -> Widok : zapiszPriorytetIPrzydzial(idZgloszenia, priorytet, idPracownika)
+
+group Ustalenie priorytetu
+    Widok -> KlientZ : ustalPriorytet(idZgloszenia, priorytet)
+    activate KlientZ
+    KlientZ -> HTTP : wyslijPut("/api/zgloszenia/{id}/priorytet", daneJSON)
+    activate HTTP
+    HTTP -> Serwer : HTTP PUT /api/zgloszenia/{id}/priorytet
+    activate Serwer
+    Serwer -> Kontroler : obsluzUstaleniePriorytetu(idZgloszenia, zadanieJSON)
+    activate Kontroler
+    Kontroler -> Serwis : ustalPriorytet(idZgloszenia, priorytet)
+    activate Serwis
+
+    alt poprawne dane i aktywny status zgłoszenia
+        Serwis -> Repo : zapiszPriorytet(idZgloszenia, priorytet)
+        activate Repo
+        Repo -> Plik : odczytajDane()
+        activate Plik
+        Plik --> Repo : lista zgloszen (JSON)
+        deactivate Plik
+        Repo -> Plik : zapiszDane(zaktualizowanaListaJSON)
+        activate Plik
+        Plik --> Repo : potwierdzenie zapisu
+        deactivate Plik
+        Repo --> Serwis : wynik (zapisano)
+        deactivate Repo
+        Serwis --> Kontroler : true
+        Kontroler --> Serwer : "true"
+        Serwer --> HTTP : HTTP 200 ("true")
+        HTTP --> KlientZ : "true"
+        KlientZ --> Widok : wynik (sukces)
+    else błędne dane lub zgłoszenie zakończone/odrzucone
+        Serwis --> Kontroler : false
+        Kontroler --> Serwer : "false"
+        Serwer --> HTTP : HTTP 400 ("false")
+        HTTP --> KlientZ : "false"
+        KlientZ --> Widok : wynik (błąd walidacji)
+    end
+
+    deactivate Serwis
+    deactivate Kontroler
+    deactivate Serwer
+    deactivate HTTP
+    deactivate KlientZ
+end
+
+group Przydzielenie ekipy
+    Widok -> KlientZ : przydzielZadanieDoEkipy(idZgloszenia, idPracownika)
+    activate KlientZ
+    KlientZ -> HTTP : wyslijPut("/api/zgloszenia/{id}/przydzial", daneJSON)
+    activate HTTP
+    HTTP -> Serwer : HTTP PUT /api/zgloszenia/{id}/przydzial
+    activate Serwer
+    Serwer -> Kontroler : obsluzPrzydzialEkipy(idZgloszenia, zadanieJSON)
+    activate Kontroler
+    Kontroler -> Serwis : przydzielZadanieDoEkipy(idZgloszenia, idPracownika)
+    activate Serwis
+
+    Serwis -> Serwis : walidujPrzydzial(idZgloszenia, idPracownika)
+
+    alt poprawne dane
+        Serwis -> Repo : zapiszPrzydzialEkipy(idZgloszenia, idPracownika)
+        activate Repo
+        Repo -> Plik : odczytajDane()
+        activate Plik
+        Plik --> Repo : lista zgloszen (JSON)
+        deactivate Plik
+        Repo -> Plik : zapiszDane(zaktualizowanaListaJSON)
+        activate Plik
+        Plik --> Repo : potwierdzenie zapisu
+        deactivate Plik
+        Repo --> Serwis : wynik (zapisano)
+        deactivate Repo
+        Serwis --> Kontroler : true
+        Kontroler --> Serwer : "true"
+        Serwer --> HTTP : HTTP 200 ("true")
+        HTTP --> KlientZ : "true"
+        KlientZ --> Widok : wynik (sukces)
+    else błędny pracownik lub zgłoszenie zakończone/odrzucone
+        Serwis --> Kontroler : false
+        Kontroler --> Serwer : "false"
+        Serwer --> HTTP : HTTP 400 ("false")
+        HTTP --> KlientZ : "false"
+        KlientZ --> Widok : wynik (błąd walidacji)
+    end
+
+    deactivate Serwis
+    deactivate Kontroler
+    deactivate Serwer
+    deactivate HTTP
+    deactivate KlientZ
+end
+
+alt oba zapisy zakończone sukcesem
+    Widok --> Dyspozytor : zamknijFormularz()
+    WidokLista --> Dyspozytor : odswiezListeZgloszen()
+else błąd zapisu
+    Widok --> Dyspozytor : wyswietlKomunikatOBledzie()
+end
+
+deactivate Widok
+deactivate WidokLista
+
+@enduml

@@ -5,88 +5,198 @@ autonumber
 title Przypadek użycia: Zarządzanie kontami użytkowników (Dyspozytor)
 
 actor "Dyspozytor" as Dyspozytor
+participant "WidokListyZgloszen" as WidokLista
 participant "WidokZarzadzaniaKontami" as Widok
+participant "WidokDodawaniaUzytkownika" as WidokDod
+participant "KlientUzytkownikow" as Klient
+participant "KlientHTTP" as HTTP
+participant "SerwerHTTP" as Serwer
+participant "KontrolerUzytkownikow" as Kontroler
 participant "SerwisUzytkownikow" as Serwis
+participant "BCrypt" as BCrypt
 participant "RepozytoriumUzytkownikow" as Repo
-entity "Plik JSON\n(users.json)" as Plik
+entity "Plik JSON\n(dane/users.json)" as Plik
 
-ref over Dyspozytor, Widok : Zaloguj się (Dyspozytor)
+ref over Dyspozytor, WidokLista : Zaloguj się (Dyspozytor)
 
-Dyspozytor -> Widok : otworzZarzadzanieKontami()
+Dyspozytor -> WidokLista : otworzZarzadzanieKontami()
+activate WidokLista
+WidokLista -> Widok : otworzZarzadzanieKontami()
+deactivate WidokLista
 activate Widok
-Widok --> Dyspozytor : wyswietlPanelKont()
 
-alt Dodanie nowego użytkownika
-    Dyspozytor -> Widok : wprowadzDaneUzytkownika(login, haslo, rola)
-    note right of Dyspozytor
-      Dozwolone role:
-      "Mieszkaniec" lub "Pracownik Ekipy"
+group Przeglądanie listy użytkowników
+    Widok -> Klient : pobierzUzytkownikow()
+    activate Klient
+    Klient -> HTTP : wyslijGet("/api/uzytkownicy")
+    activate HTTP
+    HTTP -> Serwer : HTTP GET /api/uzytkownicy
+    activate Serwer
+    Serwer -> Kontroler : obsluzPobranieUzytkownikow()
+    activate Kontroler
+    Kontroler -> Serwis : pobierzUzytkownikow()
+    activate Serwis
+    Serwis -> Repo : pobierzUzytkownikow()
+    activate Repo
+    Repo -> Plik : odczytajDane()
+    activate Plik
+    Plik --> Repo : lista uzytkownikow (JSON)
+    deactivate Plik
+    Repo --> Serwis : List<Uzytkownik>
+    deactivate Repo
+    note over Serwis
+      Zwracane kopie bez hasła (haslo = null)
     end note
+    Serwis --> Kontroler : List<Uzytkownik>
+    deactivate Serwis
+    Kontroler --> Serwer : listaJSON
+    deactivate Kontroler
+    Serwer --> HTTP : HTTP 200 (listaJSON)
+    deactivate Serwer
+    HTTP --> Klient : listaJSON
+    deactivate HTTP
+    Klient --> Widok : List<Uzytkownik>
+    deactivate Klient
+    Widok --> Dyspozytor : wyswietlListeUzytkownikow()
+end
 
-    Widok -> Serwis : dodajUzytkownika(daneUzytkownika)
+alt akcja: Dodanie użytkownika
+    Dyspozytor -> Widok : otworzDodawanieUzytkownika()
+    Widok -> WidokDod : otworzFormularz()
+    activate WidokDod
+    Dyspozytor -> WidokDod : wprowadzDaneUzytkownika(login, haslo, rola)
+
+    WidokDod -> Klient : dodajUzytkownika(uzytkownik)
+    activate Klient
+    Klient -> HTTP : wyslijPost("/api/uzytkownicy", daneJSON)
+    activate HTTP
+    HTTP -> Serwer : HTTP POST /api/uzytkownicy
+    activate Serwer
+    Serwer -> Kontroler : obsluzDodanieUzytkownika(zadanieJSON)
+    activate Kontroler
+    Kontroler -> Serwis : dodajUzytkownika(uzytkownik)
     activate Serwis
 
-    Serwis -> Serwis : walidujDane(daneUzytkownika)
+    Serwis -> Serwis : walidujDane(uzytkownik)
+    Serwis -> Repo : pobierzUzytkownikow()
+    activate Repo
+    Repo -> Plik : odczytajDane()
+    activate Plik
+    Plik --> Repo : lista uzytkownikow (JSON)
+    deactivate Plik
+    Repo --> Serwis : List<Uzytkownik>
+    deactivate Repo
 
-    alt poprawne dane i dozwolona rola
+    alt poprawne dane (unikalny login)
+        Serwis -> Serwis : hashujHaslo(haslo)
+        Serwis -> BCrypt : gensalt()
+        activate BCrypt
+        BCrypt --> Serwis : salt
+        deactivate BCrypt
+        Serwis -> BCrypt : hashpw(haslo, salt)
+        activate BCrypt
+        BCrypt --> Serwis : hash
+        deactivate BCrypt
+
         Serwis -> Repo : zapiszUzytkownika(uzytkownik)
         activate Repo
-
         Repo -> Plik : odczytajDane()
         activate Plik
         Plik --> Repo : lista uzytkownikow (JSON)
         deactivate Plik
-
         Repo -> Plik : zapiszDane(zaktualizowanaListaJSON)
         activate Plik
         Plik --> Repo : potwierdzenie zapisu
         deactivate Plik
-
         Repo --> Serwis : wynik (zapisano)
         deactivate Repo
 
-        Serwis --> Widok : wynik (sukces)
-        Widok --> Dyspozytor : wyswietlPotwierdzenieDodania()
-    else niekompletne dane lub błędna rola
-        Serwis --> Widok : wynik (błąd walidacji)
-        Widok --> Dyspozytor : wyswietlKomunikatOBledzie()
+        Serwis --> Kontroler : true
+        Kontroler --> Serwer : "true"
+        Serwer --> HTTP : HTTP 201 ("true")
+        HTTP --> Klient : "true"
+        Klient --> WidokDod : wynik (sukces)
+        WidokDod --> Dyspozytor : zamknijFormularz()
+        Widok --> Dyspozytor : odswiezListe()
+    else login zajęty lub błędne dane
+        Serwis --> Kontroler : false
+        Kontroler --> Serwer : "false"
+        Serwer --> HTTP : HTTP 400 ("false")
+        HTTP --> Klient : "false"
+        Klient --> WidokDod : wynik (błąd walidacji)
+        WidokDod --> Dyspozytor : wyswietlKomunikatOBledzie()
     end
 
     deactivate Serwis
-
-else Usunięcie istniejącego użytkownika
+    deactivate Kontroler
+    deactivate Serwer
+    deactivate HTTP
+    deactivate Klient
+    deactivate WidokDod
+else akcja: Usunięcie użytkownika
     Dyspozytor -> Widok : usunUzytkownika(idUzytkownika)
 
-    Widok -> Serwis : usunUzytkownika(idUzytkownika)
+    Widok -> Klient : usunUzytkownika(idUzytkownika)
+    activate Klient
+    Klient -> HTTP : wyslijDelete("/api/uzytkownicy/{id}")
+    activate HTTP
+    HTTP -> Serwer : HTTP DELETE /api/uzytkownicy/{id}
+    activate Serwer
+    Serwer -> Kontroler : obsluzUsuniecieUzytkownika(idUzytkownika)
+    activate Kontroler
+    Kontroler -> Serwis : usunUzytkownika(idUzytkownika)
     activate Serwis
 
     Serwis -> Serwis : walidujUsuniecie(idUzytkownika)
+    Serwis -> Repo : pobierzUzytkownikow()
+    activate Repo
+    Repo -> Plik : odczytajDane()
+    activate Plik
+    Plik --> Repo : lista uzytkownikow (JSON)
+    deactivate Plik
+    Repo --> Serwis : List<Uzytkownik>
+    deactivate Repo
 
-    alt konto istnieje i można je usunąć
+    alt poprawne usunięcie (nie ostatni dyspozytor)
         Serwis -> Repo : usunUzytkownika(idUzytkownika)
         activate Repo
-
         Repo -> Plik : odczytajDane()
         activate Plik
         Plik --> Repo : lista uzytkownikow (JSON)
         deactivate Plik
-
         Repo -> Plik : zapiszDane(zaktualizowanaListaJSON)
         activate Plik
         Plik --> Repo : potwierdzenie zapisu
         deactivate Plik
-
-        Repo --> Serwis : wynik (usunieto)
+        Repo --> Serwis : wynik (usunięto)
         deactivate Repo
 
-        Serwis --> Widok : wynik (sukces)
-        Widok --> Dyspozytor : wyswietlPotwierdzenieUsuniecia()
-    else konto nie istnieje lub próba usunięcia własnego konta
-        Serwis --> Widok : wynik (błąd walidacji)
+        Serwis --> Kontroler : true
+        Kontroler --> Serwer : "true"
+        Serwer --> HTTP : HTTP 200 ("true")
+        HTTP --> Klient : "true"
+        Klient --> Widok : wynik (sukces)
+        Widok --> Dyspozytor : odswiezListe()
+    else konto nie istnieje lub ostatni dyspozytor
+        Serwis --> Kontroler : false
+        Kontroler --> Serwer : "false"
+        Serwer --> HTTP : HTTP 400 ("false")
+        HTTP --> Klient : "false"
+        Klient --> Widok : wynik (błąd walidacji)
         Widok --> Dyspozytor : wyswietlKomunikatOBledzie()
     end
 
     deactivate Serwis
+    deactivate Kontroler
+    deactivate Serwer
+    deactivate HTTP
+    deactivate Klient
+else akcja: Powrót do listy zgłoszeń
+    Dyspozytor -> Widok : wrocDoListyZgloszen()
+    Widok -> WidokLista : otworzListeZgloszen()
+    activate WidokLista
+    WidokLista --> Dyspozytor : wyswietlListeZgloszen()
+    deactivate WidokLista
 end
 
 deactivate Widok

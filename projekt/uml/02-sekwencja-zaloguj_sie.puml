@@ -4,43 +4,99 @@ autonumber
 
 title Przypadek użycia: Zaloguj się (Użytkownik)
 
-actor "Użytkownik" as User
+actor "Użytkownik" as Uzytkownik
 participant "WidokLogowania" as Widok
+participant "WidokStatusuZgloszen" as WidokStatus
+participant "WidokListyZgloszen" as WidokLista
+participant "WidokPrzypisanychZadan" as WidokZadania
+participant "KlientUzytkownikow" as Klient
+participant "KlientHTTP" as HTTP
+participant "SerwerHTTP" as Serwer
+participant "KontrolerUzytkownikow" as Kontroler
 participant "SerwisUzytkownikow" as Serwis
+participant "BCrypt" as BCrypt
 participant "RepozytoriumUzytkownikow" as Repo
-entity "Plik JSON\n(users.json)" as Plik
+entity "Plik JSON\n(dane/users.json)" as Plik
 
-User -> Widok : otworzFormularzLogowania()
+Uzytkownik -> Widok : otworzFormularzLogowania()
+Uzytkownik -> Widok : wprowadzDaneLogowania(login, haslo)
 activate Widok
-Widok --> User : wyswietlFormularzLogowania()
 
-User -> Widok : wprowadzDaneLogowania(login, haslo)
-
-Widok -> Serwis : zaloguj(login, haslo)
+Widok -> Klient : zaloguj(login, haslo)
+activate Klient
+Klient -> HTTP : wyslijPost("/api/logowanie", daneJSON)
+activate HTTP
+HTTP -> Serwer : HTTP POST /api/logowanie
+activate Serwer
+Serwer -> Kontroler : obsluzLogowanie(zadanieJSON)
+activate Kontroler
+Kontroler -> Serwis : zaloguj(login, haslo)
 activate Serwis
-
-Serwis -> Repo : pobierzUzytkownikow()
-activate Repo
-
-Repo -> Plik : odczytajDane()
-activate Plik
-Plik --> Repo : lista uzytkownikow (JSON)
-deactivate Plik
-
-Repo --> Serwis : listaUzytkownikow
-deactivate Repo
 
 Serwis -> Serwis : weryfikujDane(login, haslo)
 
-alt dane poprawne
-    Serwis --> Widok : wynik (sukces, rola)
-    Widok --> User : wyswietlPanelGlowny(rola)
-else błędny login lub hasło
-    Serwis --> Widok : wynik (błąd logowania)
-    Widok --> User : wyswietlKomunikatOBledzie()
+alt poprawne dane wejściowe
+    Serwis -> Repo : pobierzUzytkownikow()
+    activate Repo
+    Repo -> Plik : odczytajDane()
+    activate Plik
+    Plik --> Repo : lista uzytkownikow (JSON)
+    deactivate Plik
+    Repo --> Serwis : List<Uzytkownik>
+    deactivate Repo
+
+    opt znaleziono użytkownika po loginie
+        Serwis -> Serwis : sprawdzHaslo(haslo, hash)
+        Serwis -> BCrypt : checkpw(haslo, hash)
+        activate BCrypt
+        BCrypt --> Serwis : czyPoprawne
+        deactivate BCrypt
+    end
+
+    alt poprawne hasło
+        Serwis --> Kontroler : Uzytkownik (haslo = null)
+        Kontroler --> Serwer : uzytkownikJSON
+        Serwer --> HTTP : HTTP 200 (uzytkownikJSON)
+        HTTP --> Klient : uzytkownikJSON
+        Klient --> Widok : wynik (sukces)
+
+        note over Widok
+          Zapis zalogowanego w SesjaUzytkownika
+          i przekierowanie zależne od roli
+        end note
+
+        alt rola == MIESZKANIEC
+            Widok -> WidokStatus : otworzMojeZgloszenia(id)
+            WidokStatus --> Uzytkownik : wyswietlPanelMieszkanca()
+        else rola == DYSPOZYTOR
+            Widok -> WidokLista : otworzListeZgloszen()
+            WidokLista --> Uzytkownik : wyswietlPanelDyspozytora()
+        else rola == PRACOWNIK_EKIPY
+            Widok -> WidokZadania : otworzPrzypisaneZadania(id)
+            WidokZadania --> Uzytkownik : wyswietlPanelEkipy()
+        end
+    else błędny login lub hasło
+        Serwis --> Kontroler : null
+        Kontroler --> Serwer : null
+        Serwer --> HTTP : HTTP 401 (null)
+        HTTP --> Klient : null
+        Klient --> Widok : wynik (błąd logowania)
+        Widok --> Uzytkownik : wyswietlKomunikatOBledzie()
+    end
+else puste pola logowania
+    Serwis --> Kontroler : null
+    Kontroler --> Serwer : null
+    Serwer --> HTTP : HTTP 401 (null)
+    HTTP --> Klient : null
+    Klient --> Widok : wynik (błąd walidacji)
+    Widok --> Uzytkownik : wyswietlKomunikatOBledzie()
 end
 
 deactivate Serwis
+deactivate Kontroler
+deactivate Serwer
+deactivate HTTP
+deactivate Klient
 deactivate Widok
 
 @enduml
