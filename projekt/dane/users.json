@@ -4,23 +4,5 @@
     "login": "admin",
     "haslo": "$2a$10$tNT6x6mWx/TFoqzjCCqWmum48ymAJvBwwfpIQ42oNHZ9YpxsYpD72",
     "rola": "DYSPOZYTOR"
-  },
-  {
-    "id": 2,
-    "login": "user1",
-    "haslo": "$2a$10$wy7uF0VPl67VZazMbcVCm.WFUUIsgeQWJGC9Li/i8PUftLxlRIUCC",
-    "rola": "MIESZKANIEC"
-  },
-  {
-    "id": 3,
-    "login": "worker1",
-    "haslo": "$2a$10$FyvhMmlrvG1bt2U4ZGsqMuSwUPwVpUe.enwm33j6qNtf6kmEr36T6",
-    "rola": "PRACOWNIK_EKIPY"
-  },
-  {
-    "id": 4,
-    "login": "admin2",
-    "haslo": "$2a$10$nVzuDNm1Z4833hgMHb40muAm4FyeSVvN7SOgF2zl4qzBU6KIXj6/2",
-    "rola": "DYSPOZYTOR"
   }
 ]
